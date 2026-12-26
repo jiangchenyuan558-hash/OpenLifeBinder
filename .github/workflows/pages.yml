@@ -1,0 +1,40 @@
+name: Deploy demo to GitHub Pages
+
+# 只把 standalone/index.html 这个纯静态单文件版发布到 GitHub Pages 作为公开演示。
+# 不运行构建、不安装依赖、不接触任何用户数据。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'standalone/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload static demo
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: standalone
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
