@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <meta name="description" content="本地优先、端到端加密、可打印的家庭应急与照护说明书" />
+  <title>家庭应急与照护说明书 | Family Emergency & Care Handbook</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231e3a5f'/%3E%3Cpath d='M28 14h8v14h14v8H36v14h-8V36H14v-8h14z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Family%20Emergency%20%26%20Care%20Handbook%22%2C%22short_name%22%3A%22CareHandbook%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f5f7fa%22%2C%22theme_color%22%3A%22%231e3a5f%22%7D" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --text: #1a2230;
+      --text-muted: #4b5563;
+      --primary: #1e3a5f;
+      --primary-hover: #152b47;
+      --accent: #0f766e;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --ok: #166534;
+      --ok-bg: #f0fdf4;
+      --border: #d1d9e6;
+      --focus: #2563eb;
+      --radius: 10px;
+      --font-size-base: 16px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    html[data-large-text="true"] {
+      --font-size-base: 20px;
+    }
+
+    html[data-high-contrast="true"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #1a1a1a;
+      --text: #ffffff;
+      --text-muted: #e5e7eb;
+      --primary: #ffd60a;
+      --primary-hover: #ffea70;
+      --accent: #38bdf8;
+      --danger: #ff6b6b;
+      --danger-bg: #2a0a0a;
+      --warn: #fde047;
+      --warn-bg: #241b00;
+      --ok: #86efac;
+      --ok-bg: #052e16;
+      --border: #ffffff;
+      --focus: #ffd60a;
+      --shadow: none;
+    }
+
+    html[data-high-contrast="true"] .btn-primary {
+      color: #000000;
+      font-weight: 700;
+    }
+
+    html[data-reduced-motion="true"] *,
+    html[data-reduced-motion="true"] *::before,
+    html[data-reduced-motion="true"] *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+      font-size: var(--font-size-base);
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.75rem 1rem;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .disclaimer-bar {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    header.app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    main.container {
+      max-width: 1080px;
+      margin: 1.25rem auto 3rem;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    h1, h2, h3 { margin: 0 0 0.5rem; line-height: 1.3; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.25rem; }
+    h3 { font-size: 1.05rem; }
+
+    p { margin: 0 0 0.75rem; }
+    .muted { color: var(--text-muted); font-size: 0.92rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-bottom: 0.85rem;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    input[type="tel"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+    }
+
+    textarea { min-height: 92px; resize: vertical; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin: 0.5rem 0;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 1.2rem;
+      height: 1.2rem;
+      accent-color: var(--primary);
+    }
+
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    button:hover { background: var(--surface-alt); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.88rem; }
+
+    .alert {
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+    .alert-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+    .alert-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .nav-tab {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+    }
+
+    .nav-tab[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    html[data-high-contrast="true"] .nav-tab[aria-selected="true"] {
+      color: #000000;
+    }
+
+    .module-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .module-card:hover { border-color: var(--primary); background: var(--surface-alt); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid currentColor;
+    }
+    .badge-ok { color: var(--ok); background: var(--ok-bg); }
+    .badge-warn { color: var(--warn); background: var(--warn-bg); }
+
+    .item-box {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      margin-bottom: 0.75rem;
+      background: var(--surface-alt);
+    }
+
+    .item-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      gap: 0.5rem;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      max-width: 380px;
+      z-index: 200;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    html[data-high-contrast="true"] .status-toast { color: #000000; border: 2px solid #fff; }
+
+    .hidden { display: none !important; }
+
+    /* Print preview & print media styling */
+    .print-preview-wrap {
+      background: #e5e7eb;
+      padding: 1.25rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+
+    .print-sheet {
+      background: #ffffff;
+      color: #000000;
+      margin: 0 auto;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .wallet-sheet {
+      width: 176mm;
+      padding: 6mm;
+      display: flex;
+      gap: 4mm;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .wallet-card {
+      width: 85.6mm;
+      min-height: 54mm;
+      border: 1.5pt dashed #000;
+      padding: 3.5mm;
+      font-size: 8.5pt;
+      line-height: 1.35;
+      background: #fff;
+      color: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .wallet-card h4 {
+      margin: 0 0 2mm;
+      font-size: 10pt;
+      border-bottom: 1.5pt solid #000;
+      padding-bottom: 1mm;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .wallet-card p, .wallet-card ul {
+      margin: 0 0 1.5mm;
+      padding: 0;
+      list-style: none;
+    }
+
+    .fridge-card {
+      width: 190mm;
+      padding: 10mm;
+      border: 2.5pt solid #000;
+      font-size: 14pt;
+      line-height: 1.45;
+    }
+
+    .fridge-card h2 {
+      font-size: 22pt;
+      border-bottom: 3pt solid #000;
+      padding-bottom: 3mm;
+      margin-bottom: 5mm;
+    }
+
+    .fridge-box {
+      border: 1.5pt solid #000;
+      padding: 4mm;
+      margin-bottom: 4mm;
+    }
+
+    .emergency-sheet {
+      width: 190mm;
+      padding: 10mm;
+      border: 1.5pt solid #000;
+      font-size: 11pt;
+      line-height: 1.45;
+    }
+
+    .emergency-sheet h2 {
+      font-size: 17pt;
+      border-bottom: 2pt solid #000;
+      padding-bottom: 2mm;
+      margin-bottom: 4mm;
+    }
+
+    .emergency-section {
+      margin-bottom: 4.5mm;
+      page-break-inside: avoid;
+    }
+
+    .emergency-section h3 {
+      font-size: 12pt;
+      background: #eee;
+      border-left: 3pt solid #000;
+      padding: 1.5mm 3mm;
+      margin-bottom: 2mm;
+    }
+
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5mm;
+      font-size: 0.95em;
+    }
+    .print-table th, .print-table td {
+      border: 1pt solid #000;
+      padding: 1.8mm 2.5mm;
+      text-align: left;
+      vertical-align: top;
+    }
+    .print-table th { background: #f3f4f6; }
+
+    .print-footer {
+      margin-top: 4mm;
+      padding-top: 2mm;
+      border-top: 1pt solid #000;
+      font-size: 8.5pt;
+      display: flex;
+      justify-content: space-between;
+      gap: 4mm;
+    }
+
+    @media print {
+      @page { margin: 8mm; }
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      main.container { max-width: none; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .print-preview-wrap { background: none; padding: 0; margin: 0; overflow: visible; }
+      .fridge-card, .emergency-sheet { width: 100%; }
+      .wallet-sheet { width: 100%; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link no-print" href="#main-content" data-i18n="skipToMain">跳到主要内容</a>
+
+  <div class="disclaimer-bar no-print" role="note" data-i18n="globalDisclaimer">
+    ⚠️ 本工具仅用于家庭信息整理，不构成医疗诊断、治疗建议或法律文件/遗嘱；请勿存放任何明文密码。所有数据仅加密保存在本地。
+  </div>
+
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <span aria-hidden="true">🩺</span>
+        <span data-i18n="appTitle">家庭应急与照护说明书</span>
+      </div>
+      <div class="toolbar" role="group" aria-label="快捷工具">
+        <button type="button" class="btn-sm" id="btn-lang" aria-label="切换语言">EN / 中文</button>
+        <button type="button" class="btn-sm" id="btn-large-text" aria-pressed="false" data-i18n="largeTextBtn">大字模式</button>
+        <button type="button" class="btn-sm" id="btn-high-contrast" aria-pressed="false" data-i18n="highContrastBtn">高对比</button>
+        <button type="button" class="btn-sm hidden" id="btn-lock" data-i18n="lockNow">锁定</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" tabindex="-1">
+    <div id="crypto-warning" class="alert alert-danger hidden no-print" role="alert"></div>
+
+    <!-- 1. 欢迎 / 解锁页 -->
+    <section id="view-auth" class="no-print" aria-labelledby="auth-heading">
+      <div class="card" style="max-width: 620px; margin: 1.5rem auto;">
+        <h1 id="auth-heading" data-i18n="authTitleCreate">创建本地加密档案</h1>
+        <p class="muted" id="auth-subtitle" data-i18n="authSubCreate">
+          所有内容使用 WebCrypto (PBKDF2 + AES-256-GCM) 在您的浏览器本地加密，不上传任何服务器，不发起任何网络请求。
+        </p>
+
+        <div class="alert alert-warn" role="note" data-i18n="masterPwdNotice">
+          重要提示：主密码不会以任何形式存储。一旦忘记主密码，本地加密档案无法恢复。请牢记密码并定期导出加密备份。
+        </div>
+
+        <form id="auth-form">
+          <div class="field">
+            <label for="auth-password" data-i18n="masterPassword">主密码</label>
+            <input id="auth-password" type="password" autocomplete="current-password" required minlength="6" />
+          </div>
+          <div class="field" id="auth-confirm-wrap">
+            <label for="auth-password-confirm" data-i18n="confirmPassword">确认主密码</label>
+            <input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="6" />
+          </div>
+          <div id="auth-error" class="alert alert-danger hidden" role="alert"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:0.75rem;">
+            <button type="submit" class="btn-primary" id="auth-submit-btn" data-i18n="createVaultBtn">创建加密档案</button>
+            <button type="button" id="btn-import-from-auth" data-i18n="importBackupBtn">从加密备份恢复</button>
+            <button type="button" class="btn-danger hidden" id="btn-wipe-from-auth" data-i18n="wipeDataBtn">忘记密码：删除全部本地数据</button>
+          </div>
+        </form>
+        <input type="file" id="auth-import-file" accept=".json" class="hidden" />
+      </div>
+    </section>
+
+    <!-- 2. 主应用区（解锁后可见） -->
+    <section id="view-app" class="hidden">
+      <nav class="nav-tabs no-print" role="tablist" aria-label="功能模块" id="main-tabs"></nav>
+      <div id="panel-container"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="status-toast hidden no-print" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+     * 1. 常量与国际化字典 (Zero External Network Requests)
+     * ============================================================ */
+    const DB_NAME = 'family_emergency_care_handbook_v1';
+    const STORE_NAME = 'vault';
+    const VAULT_KEY = 'primary_encrypted_vault';
+    const PBKDF2_ITERATIONS = 310000;
+    const PREF_KEY = 'fech_ui_prefs_v1'; // 仅存 UI 偏好(语言/无障碍)，绝不存密码或档案数据
+
+    const I18N = {
+      'zh-CN': {
+        skipToMain: '跳到主要内容',
+        appTitle: '家庭应急与照护说明书',
+        globalDisclaimer: '⚠️ 本工具仅用于家庭信息整理，不构成医疗诊断、治疗建议或法律文件/遗嘱；请勿存放任何明文密码。所有数据仅加密保存在本地。',
+        largeTextBtn: '大字模式',
+        highContrastBtn: '高对比',
+        reducedMotionBtn: '减少动画',
+        lockNow: '立即锁定',
+        authTitleCreate: '创建本地加密档案',
+        authSubCreate: '所有内容使用 WebCrypto (PBKDF2 + AES-256-GCM) 在您的浏览器本地加密，不上传任何服务器，不发起任何网络请求。',
+        authTitleUnlock: '解锁本地加密档案',
+        authSubUnlock: '请输入主密码解密本地档案。错误密码无法解密。',
+        masterPwdNotice: '重要提示：主密码不会以任何形式存储。一旦忘记主密码，本地加密档案无法恢复。请牢记密码并定期导出加密备份。',
+        masterPassword: '主密码（至少 6 位，建议 12 位以上）',
+        confirmPassword: '确认主密码',
+        createVaultBtn: '创建加密档案',
+        unlockVaultBtn: '解锁档案',
+        importBackupBtn: '从加密备份恢复',
+        wipeDataBtn: '忘记密码：删除全部本地数据',
+        pwdMismatch: '两次输入的主密码不一致。',
+        pwdTooShort: '主密码长度至少 6 位。',
+        wrongPassword: '主密码错误或本地密文已损坏，无法解密。',
+        cryptoUnavailable: '当前浏览器环境不支持 WebCrypto (crypto.subtle)。请使用现代浏览器通过 https://、http://localhost 或本地文件打开。',
+        savedOk: '已加密保存到本地',
+        tabDashboard: '仪表盘',
+        tabEmergency: '紧急卡',
+        tabMeds: '用药与过敏',
+        tabContacts: '紧急联系人',
+        tabDocs: '证件与保险',
+        tabAccounts: '账户说明',
+        tabCare: '照护/宠物/孩子',
+        tabLetters: '给家人的信',
+        tabPrintShare: '打印与分享',
+        tabSettings: '设置与安全',
+        lastUpdated: '最后更新时间',
+        cardStatusComplete: '紧急卡已完整',
+        cardStatusIncomplete: '紧急卡待完善（建议填姓名、至少1位联系人与关键提醒）',
+        saveBtn: '加密保存',
+        addBtn: '新增一项',
+        removeBtn: '删除',
+        name: '姓名',
+        birthDate: '出生日期（可选）',
+        bloodType: '血型（可选）',
+        keyReminder: '关键提醒（一句话，如“先联系女儿”“医保卡在书桌第二层抽屉”）',
+        showOnPrint: '在打印卡中显示以上核心信息',
+        allergies: '过敏信息',
+        allergyName: '过敏原',
+        reaction: '反应症状',
+        medications: '常用药',
+        medName: '药名',
+        dose: '剂量',
+        frequency: '频率',
+        note: '备注',
+        medicalNote: '提示：此处仅用于个人记录，不构成任何医疗诊断或用药建议。',
+        contactName: '联系人姓名',
+        relation: '关系',
+        phone: '电话',
+        priority: '优先级（1 为最优先）',
+        idsSection: '证件存放位置',
+        insuranceSection: '保险信息',
+        docType: '类型（身份证/医保卡/护照/商业险等）',
+        provider: '机构/保险公司',
+        numberHint: '编号提示（仅填后四位或提示，切勿填完整证件号）',
+        location: '存放位置',
+        contactInfo: '联系人/客服电话',
+        accountWarning: '严禁存放明文密码！仅记录“账号在哪里找/联系谁/如何恢复”，避免密码泄露风险。',
+        serviceName: '服务/平台名',
+        usernameHint: '用户名提示（如常用邮箱前缀）',
+        whereToFind: '密码在哪里找 / 找谁（如密码管理器应急访问、纸质备忘存放处）',
+        recoveryHint: '恢复邮箱/手机号提示（仅后四位）',
+        familyHandle: '希望紧急时由家人处理该账户',
+        careWarning: '提示：照护偏好仅记录个人意愿，不具有正式法律效力；如需法律效力请咨询律师签署正式文件。',
+        carePreferences: '照护偏好（如就医习惯、联系顺序、照护意愿等）',
+        petsSection: '宠物安排',
+        petName: '宠物名字/品种',
+        feeding: '喂食与用药习惯',
+        vet: '常用兽医/电话',
+        keyLocation: '备用钥匙存放处',
+        childrenSection: '孩子安排',
+        childName: '孩子姓名',
+        school: '学校/班级',
+        pickup: '接送安排与授权人',
+        lettersWarning: '提示：给家人的信 / 时间胶囊仅作情感与事务嘱托，不是具有法律效力的正式遗嘱。',
+        letterTitle: '标题',
+        letterContent: '信件内容',
+        unlockType: '解锁方式',
+        unlockNow: '立即查看',
+        unlockDate: '指定日期后',
+        unlockEvent: '指定事件说明',
+        unlockValue: '日期或事件说明',
+        showInReadonly: '允许在只读分享包中显示',
+        printWallet: '钱包卡（信用卡尺寸 85.6×54mm）',
+        printFridge: '冰箱卡（A4/A5 大字黑白高对比）',
+        printEmergency: '急救卡（A4 家庭固定位置完整版）',
+        printNowBtn: '立即打印当前卡片',
+        includeAccountsPrint: '打印急救卡时包含“关键账户说明”（默认关闭）',
+        readonlyHintLabel: '在冰箱卡/急救卡底部印上只读包提示（可选，勿写明文口令）',
+        readonlyHintPlaceholder: '例如：只读档案存于客厅书柜 U 盘，口令为家庭约定词',
+        exportBackupTitle: '导出 / 导入加密备份文件',
+        exportBackupDesc: '备份文件使用当前主密码通过 AES-256-GCM 加密，可用于换设备恢复或离线归档。',
+        exportBackupBtn: '下载加密备份 (.json)',
+        importBackupDashBtn: '导入加密备份 (.json)',
+        readonlyExportTitle: '导出加密只读 HTML 包（给家人应急查看）',
+        readonlyExportDesc: '生成一个可完全离线打开的单文件 HTML。家人输入独立口令即可解密查看授权字段，不可编辑，可直接打印。',
+        readonlyPassphrase: '只读包独立口令（请与主密码不同，至少 6 位）',
+        readonlyExpiry: '过期/更新提醒日期（可选）',
+        readonlySections: '授权在只读包中显示的模块：',
+        exportReadonlyBtn: '生成并下载加密只读 HTML 包',
+        changePwdTitle: '修改主密码',
+        oldPwd: '当前主密码',
+        newPwd: '新主密码（至少 6 位）',
+        confirmNewPwd: '确认新主密码',
+        changePwdBtn: '更新主密码并重新加密',
+        a11yTitle: '语言与无障碍设置',
+        dangerZoneTitle: '危险操作：删除全部本地数据',
+        dangerZoneDesc: '将永久删除本地 IndexedDB 加密档案及界面偏好，无本地残留。删除前请确保已备份。',
+        wipeConfirmText: '确认永久删除本设备上的所有加密档案与本地数据吗？此操作无法撤销。',
+        wipedDone: '已彻底清除所有本地数据。',
+        threatTitle: '隐私、威胁模型与开源说明',
+        threatBody: '• 零网络请求、无分析、无广告、无云端账号。\n• 防护范围：设备丢失或被他人拿到硬盘时，没有主密码无法解密 IndexedDB 密文；导出备份与只读包均为 AES-256-GCM 密文。\n• 不防护范围：已中木马/键盘记录器的设备、屏幕偷窥、弱口令暴力破解或主密码泄露。\n• 许可证：MIT License（纯前端离线可用）。'
+      },
+      'en': {
+        skipToMain: 'Skip to main content',
+        appTitle: 'Family Emergency & Care Handbook',
+        globalDisclaimer: '⚠️ Informational tool only — NOT medical advice, diagnosis, or a legal will. Do NOT store plaintext passwords. All data stays encrypted locally.',
+        largeTextBtn: 'Large Text',
+        highContrastBtn: 'High Contrast',
+        reducedMotionBtn: 'Reduce Motion',
+        lockNow: 'Lock',
+        authTitleCreate: 'Create Local Encrypted Vault',
+        authSubCreate: 'Encrypted locally in your browser using WebCrypto (PBKDF2 + AES-256-GCM). Zero servers, zero network requests.',
+        authTitleUnlock: 'Unlock Local Encrypted Vault',
+        authSubUnlock: 'Enter your master password to decrypt. A wrong password cannot unlock the vault.',
+        masterPwdNotice: 'Important: Your master password is NEVER stored. If forgotten, local data cannot be recovered. Export encrypted backups regularly.',
+        masterPassword: 'Master Password (min 6 chars, 12+ recommended)',
+        confirmPassword: 'Confirm Master Password',
+        createVaultBtn: 'Create Encrypted Vault',
+        unlockVaultBtn: 'Unlock Vault',
+        importBackupBtn: 'Restore from Encrypted Backup',
+        wipeDataBtn: 'Forgot Password: Delete All Local Data',
+        pwdMismatch: 'Passwords do not match.',
+        pwdTooShort: 'Password must be at least 6 characters.',
+        wrongPassword: 'Incorrect master password or corrupted ciphertext.',
+        cryptoUnavailable: 'WebCrypto (crypto.subtle) is unavailable in this browser context. Open via https://, http://localhost, or a modern browser.',
+        savedOk: 'Encrypted and saved locally',
+        tabDashboard: 'Dashboard',
+        tabEmergency: 'Emergency Card',
+        tabMeds: 'Meds & Allergies',
+        tabContacts: 'Contacts',
+        tabDocs: 'IDs & Insurance',
+        tabAccounts: 'Account Hints',
+        tabCare: 'Care / Pets / Kids',
+        tabLetters: 'Letters',
+        tabPrintShare: 'Print & Share',
+        tabSettings: 'Settings & Security',
+        lastUpdated: 'Last Updated',
+        cardStatusComplete: 'Emergency Card Complete',
+        cardStatusIncomplete: 'Emergency Card Incomplete (add name, 1+ contact & key reminder)',
+        saveBtn: 'Save Encrypted',
+        addBtn: 'Add Item',
+        removeBtn: 'Remove',
+        name: 'Full Name',
+        birthDate: 'Birth Date (optional)',
+        bloodType: 'Blood Type (optional)',
+        keyReminder: 'Key Reminder (1 sentence, e.g., "Call daughter first; insurance card in desk drawer #2")',
+        showOnPrint: 'Show core details on printed cards',
+        allergies: 'Allergies',
+        allergyName: 'Allergen',
+        reaction: 'Reaction',
+        medications: 'Regular Medications',
+        medName: 'Medication',
+        dose: 'Dose',
+        frequency: 'Frequency',
+        note: 'Notes',
+        medicalNote: 'Note: Personal record only. NOT medical advice or treatment guidance.',
+        contactName: 'Contact Name',
+        relation: 'Relationship',
+        phone: 'Phone',
+        priority: 'Priority (1 = highest)',
+        idsSection: 'ID Document Locations',
+        insuranceSection: 'Insurance Policies',
+        docType: 'Type (ID / Health Card / Passport / Policy)',
+        provider: 'Issuer / Insurer',
+        numberHint: 'Number Hint (last 4 digits only — NEVER full ID)',
+        location: 'Where It Is Stored',
+        contactInfo: 'Contact / Hotline',
+        accountWarning: 'NEVER store plaintext passwords! Only record where credentials can be found or whom to contact.',
+        serviceName: 'Service / Platform',
+        usernameHint: 'Username Hint',
+        whereToFind: 'Where to Find Access / Who to Contact',
+        recoveryHint: 'Recovery Email / Phone Hint (last 4 digits)',
+        familyHandle: 'Ask family to handle this account in an emergency',
+        careWarning: 'Note: Care preferences record personal wishes only and are NOT a legally binding advance directive.',
+        carePreferences: 'Care Preferences (hospital preference, contact order, personal wishes)',
+        petsSection: 'Pet Care',
+        petName: 'Pet Name / Species',
+        feeding: 'Feeding & Meds',
+        vet: 'Vet Name & Phone',
+        keyLocation: 'Spare Key Location',
+        childrenSection: 'Children Arrangements',
+        childName: 'Child Name',
+        school: 'School / Class',
+        pickup: 'Pickup Plan & Authorized Adults',
+        lettersWarning: 'Note: Letters / Time Capsules are personal messages only and are NOT a legal will.',
+        letterTitle: 'Title',
+        letterContent: 'Message',
+        unlockType: 'Unlock Mode',
+        unlockNow: 'Immediate',
+        unlockDate: 'After Specific Date',
+        unlockEvent: 'Specific Event Note',
+        unlockValue: 'Date or Event Description',
+        showInReadonly: 'Include in Read-Only Share Package',
+        printWallet: 'Wallet Card (Credit Card 85.6×54mm)',
+        printFridge: 'Fridge Card (A4/A5 Large High-Contrast)',
+        printEmergency: 'Emergency Sheet (A4 Home Reference)',
+        printNowBtn: 'Print Selected Card',
+        includeAccountsPrint: 'Include Account Hints on Emergency Sheet (off by default)',
+        readonlyHintLabel: 'Optional Read-Only Package Hint on Fridge/Emergency Card (never print plaintext passcode)',
+        readonlyHintPlaceholder: 'e.g., Read-only HTML on living room USB; passcode is our family code word',
+        exportBackupTitle: 'Export / Import Encrypted Backup',
+        exportBackupDesc: 'Encrypted with your master password (AES-256-GCM) for device transfer or offline archiving.',
+        exportBackupBtn: 'Download Encrypted Backup (.json)',
+        importBackupDashBtn: 'Import Encrypted Backup (.json)',
+        readonlyExportTitle: 'Export Encrypted Read-Only HTML Package',
+        readonlyExportDesc: 'Creates a single offline HTML file. Family enters a separate passcode to view authorized fields (read-only & printable).',
+        readonlyPassphrase: 'Separate Read-Only Passcode (different from master password, min 6 chars)',
+        readonlyExpiry: 'Review / Expiry Reminder Date (optional)',
+        readonlySections: 'Authorized sections for read-only package:',
+        exportReadonlyBtn: 'Generate & Download Encrypted Read-Only HTML',
+        changePwdTitle: 'Change Master Password',
+        oldPwd: 'Current Master Password',
+        newPwd: 'New Master Password (min 6 chars)',
+        confirmNewPwd: 'Confirm New Master Password',
+        changePwdBtn: 'Update Master Password & Re-encrypt',
+        a11yTitle: 'Language & Accessibility',
+        dangerZoneTitle: 'Danger Zone: Delete All Local Data',
+        dangerZoneDesc: 'Permanently wipes the local IndexedDB encrypted vault and UI preferences with zero residue.',
+        wipeConfirmText: 'Permanently delete ALL encrypted data on this device? This cannot be undone.',
+        wipedDone: 'All local data has been permanently deleted.',
+        threatTitle: 'Privacy, Threat Model & Open Source',
+        threatBody: '• Zero network requests, no analytics, no ads, no accounts.\n• Protects against: lost/stolen devices and accidental cloud leaks (IndexedDB & exports store AES-256-GCM ciphertext only).\n• Does NOT protect against: malware/keyloggers on an infected device, shoulder surfing, weak passwords, or a stolen master password.\n• License: MIT License (pure frontend, offline-capable).'
+      }
+    };
+
+    /* ============================================================
+     * 2. 状态管理与默认数据模型 (JSON Schema v1)
+     * ============================================================ */
+    function createEmptyHandbook(lang) {
+      const now = new Date().toISOString();
+      return {
+        version: 1,
+        profile: {
+          name: '',
+          birthDate: '',
+          bloodType: '',
+          showOnPrint: true,
+          allergies: [],
+          medications: [],
+          emergencyContacts: [],
+          keyReminder: ''
+        },
+        insurance: [],
+        ids: [],
+        accounts: [],
+        care: {
+          preferences: '',
+          pets: [],
+          children: []
+        },
+        letters: [],
+        meta: {
+          createdAt: now,
+          updatedAt: now,
+          language: lang || 'zh-CN'
+        }
+      };
+    }
+
+    const state = {
+      lang: 'zh-CN',
+      largeText: false,
+      highContrast: false,
+      reducedMotion: false,
+      hasVault: false,
+      unlocked: false,
+      cryptoKey: null,
+      saltBytes: null,
+      iterations: PBKDF2_ITERATIONS,
+      data: null,
+      activeTab: 'dashboard',
+      printMode: 'wallet',
+      printIncludeAccounts: false,
+      printReadonlyHint: ''
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N['zh-CN'][key] || key;
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    /* ============================================================
+     * 3. 加密模块 (WebCrypto: PBKDF2-SHA256 + AES-256-GCM)
+     * ============================================================ */
+    function bytesToBase64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveAesKey(password, saltBytes, iterations = PBKDF2_ITERATIONS) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(password),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptPayload(dataObj, key, saltBytes, iterations = PBKDF2_ITERATIONS) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const plaintext = new TextEncoder().encode(JSON.stringify(dataObj));
+      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
+      return {
+        format: 'family-care-handbook-encrypted',
+        version: 1,
+        kdf: 'PBKDF2-SHA256',
+        iterations,
+        cipher: 'AES-256-GCM',
+        salt: bytesToBase64(saltBytes),
+        iv: bytesToBase64(iv),
+        ciphertext: bytesToBase64(new Uint8Array(cipherBuf)),
+        savedAt: new Date().toISOString()
+      };
+    }
+
+    async function decryptPayloadWithPassword(record, password) {
+      if (!record || !record.salt || !record.iv || !record.ciphertext) {
+        throw new Error('Invalid encrypted record');
+      }
+      const saltBytes = base64ToBytes(record.salt);
+      const ivBytes = base64ToBytes(record.iv);
+      const ctBytes = base64ToBytes(record.ciphertext);
+      const iterations = Number(record.iterations) || PBKDF2_ITERATIONS;
+      const key = await deriveAesKey(password, saltBytes, iterations);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ivBytes }, key, ctBytes);
+      const parsed = JSON.parse(new TextDecoder().decode(plainBuf));
+      return { data: parsed, key, saltBytes, iterations };
+    }
+
+    /* ============================================================
+     * 4. 本地 IndexedDB 密文存储（无残留删除）
+     * ============================================================ */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGetVault() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(VAULT_KEY);
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); reject(req.error); };
+      });
+    }
+
+    async function idbPutVault(encryptedRecord) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(encryptedRecord, VAULT_KEY);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      });
+    }
+
+    async function wipeAllLocalData() {
+      try { localStorage.removeItem(PREF_KEY); } catch (_) {}
+      try { sessionStorage.clear(); } catch (_) {}
+      await new Promise((resolve, reject) => {
+        const req = indexedDB.deleteDatabase(DB_NAME);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+        req.onblocked = () => resolve();
+      });
+      state.hasVault = false;
+      state.unlocked = false;
+      state.cryptoKey = null;
+      state.saltBytes = null;
+      state.data = null;
+      state.activeTab = 'dashboard';
+    }
+
+    async function persistCurrentData() {
+      if (!state.unlocked || !state.cryptoKey || !state.data) return;
+      state.data.meta.updatedAt = new Date().toISOString();
+      state.data.meta.language = state.lang;
+      const encrypted = await encryptPayload(state.data, state.cryptoKey, state.saltBytes, state.iterations);
+      await idbPutVault(encrypted);
+      showToast(t('savedOk'));
+    }
+
+    /* ============================================================
+     * 5. 界面偏好与无障碍控制
+     * ============================================================ */
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREF_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p.lang === 'en' || p.lang === 'zh-CN') state.lang = p.lang;
+          state.largeText = Boolean(p.largeText);
+          state.highContrast = Boolean(p.highContrast);
+          state.reducedMotion = Boolean(p.reducedMotion);
+        }
+      } catch (_) {}
+      applyA11y();
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREF_KEY, JSON.stringify({
+          lang: state.lang,
+          largeText: state.largeText,
+          highContrast: state.highContrast,
+          reducedMotion: state.reducedMotion
+        }));
+      } catch (_) {}
+    }
+
+    function applyA11y() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dataset.largeText = String(state.largeText);
+      document.documentElement.dataset.highContrast = String(state.highContrast);
+      document.documentElement.dataset.reducedMotion = String(state.reducedMotion);
+
+      const ltBtn = document.getElementById('btn-large-text');
+      const hcBtn = document.getElementById('btn-high-contrast');
+      if (ltBtn) ltBtn.setAttribute('aria-pressed', String(state.largeText));
+      if (hcBtn) hcBtn.setAttribute('aria-pressed', String(state.highContrast));
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (k) el.textContent = t(k);
+      });
+    }
+
+    /* ============================================================
+     * 6. 紧急卡完整性评估 & 规范化
+     * ============================================================ */
+    function normalizeData(raw) {
+      const base = createEmptyHandbook(state.lang);
+      const d = Object.assign({}, base, raw || {});
+      d.profile = Object.assign({}, base.profile, (raw && raw.profile) || {});
+      d.profile.allergies = Array.isArray(d.profile.allergies) ? d.profile.allergies : [];
+      d.profile.medications = Array.isArray(d.profile.medications) ? d.profile.medications : [];
+      d.profile.emergencyContacts = Array.isArray(d.profile.emergencyContacts) ? d.profile.emergencyContacts : [];
+      d.insurance = Array.isArray(d.insurance) ? d.insurance : [];
+      d.ids = Array.isArray(d.ids) ? d.ids : [];
+      d.accounts = Array.isArray(d.accounts) ? d.accounts : [];
+      d.care = Object.assign({}, base.care, (raw && raw.care) || {});
+      d.care.pets = Array.isArray(d.care.pets) ? d.care.pets : [];
+      d.care.children = Array.isArray(d.care.children) ? d.care.children : [];
+      d.letters = Array.isArray(d.letters) ? d.letters : [];
+      d.meta = Object.assign({}, base.meta, (raw && raw.meta) || {});
+      return d;
+    }
+
+    function isEmergencyCardComplete(d) {
+      if (!d || !d.profile) return false;
+      const hasName = Boolean(d.profile.name && d.profile.name.trim());
+      const hasContact = (d.profile.emergencyContacts || []).some(c => c.name && c.name.trim() && c.phone && c.phone.trim());
+      const hasReminder = Boolean(d.profile.keyReminder && d.profile.keyReminder.trim());
+      return hasName && hasContact && hasReminder;
+    }
+
+    function sortedContacts(d) {
+      return [...(d.profile.emergencyContacts || [])].sort((a, b) => (Number(a.priority) || 99) - (Number(b.priority) || 99));
+    }
+
+    /* ============================================================
+     * 7. 欢迎 / 解锁视图渲染与逻辑
+     * ============================================================ */
+    function renderAuthView() {
+      document.getElementById('view-auth').classList.remove('hidden');
+      document.getElementById('view-app').classList.add('hidden');
+      document.getElementById('btn-lock').classList.add('hidden');
+
+      const heading = document.getElementById('auth-heading');
+      const sub = document.getElementById('auth-subtitle');
+      const confirmWrap = document.getElementById('auth-confirm-wrap');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const wipeBtn = document.getElementById('btn-wipe-from-auth');
+      const errBox = document.getElementById('auth-error');
+      errBox.classList.add('hidden');
+      document.getElementById('auth-password').value = '';
+      document.getElementById('auth-password-confirm').value = '';
+
+      if (state.hasVault) {
+        heading.textContent = t('authTitleUnlock');
+        sub.textContent = t('authSubUnlock');
+        confirmWrap.classList.add('hidden');
+        document.getElementById('auth-password-confirm').required = false;
+        submitBtn.textContent = t('unlockVaultBtn');
+        wipeBtn.classList.remove('hidden');
+      } else {
+        heading.textContent = t('authTitleCreate');
+        sub.textContent = t('authSubCreate');
+        confirmWrap.classList.remove('hidden');
+        document.getElementById('auth-password-confirm').required = true;
+        submitBtn.textContent = t('createVaultBtn');
+        wipeBtn.classList.add('hidden');
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('auth-error');
+      errBox.classList.add('hidden');
+      const pwd = document.getElementById('auth-password').value;
+      const pwd2 = document.getElementById('auth-password-confirm').value;
+
+      if (!pwd || pwd.length < 6) {
+        errBox.textContent = t('pwdTooShort');
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const submitBtn = document.getElementById('auth-submit-btn');
+      submitBtn.disabled = true;
+      try {
+        if (!state.hasVault) {
+          if (pwd !== pwd2) {
+            errBox.textContent = t('pwdMismatch');
+            errBox.classList.remove('hidden');
+            return;
+          }
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const key = await deriveAesKey(pwd, salt, PBKDF2_ITERATIONS);
+          const fresh = createEmptyHandbook(state.lang);
+          const encRecord = await encryptPayload(fresh, key, salt, PBKDF2_ITERATIONS);
+          await idbPutVault(encRecord);
+          state.hasVault = true;
+          state.unlocked = true;
+          state.cryptoKey = key;
+          state.saltBytes = salt;
+          state.iterations = PBKDF2_ITERATIONS;
+          state.data = fresh;
+          state.activeTab = 'emergency';
+          renderAppView();
+          showToast(t('savedOk'));
+        } else {
+          const encRecord = await idbGetVault();
+          const res = await decryptPayloadWithPassword(encRecord, pwd);
+          state.unlocked = true;
+          state.cryptoKey = res.key;
+          state.saltBytes = res.saltBytes;
+          state.iterations = res.iterations;
+          state.data = normalizeData(res.data);
+          state.activeTab = 'dashboard';
+          renderAppView();
+        }
+      } catch (_) {
+        errBox.textContent = t('wrongPassword');
+        errBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        document.getElementById('auth-password').value = '';
+        document.getElementById('auth-password-confirm').value = '';
+      }
+    }
+
+    /* ============================================================
+     * 8. 主界面与各功能模块渲染
+     * ============================================================ */
+    const TABS = [
+      { id: 'dashboard', labelKey: 'tabDashboard' },
+      { id: 'emergency', labelKey: 'tabEmergency' },
+      { id: 'contacts', labelKey: 'tabContacts' },
+      { id: 'meds', labelKey: 'tabMeds' },
+      { id: 'docs', labelKey: 'tabDocs' },
+      { id: 'accounts', labelKey: 'tabAccounts' },
+      { id: 'care', labelKey: 'tabCare' },
+      { id: 'letters', labelKey: 'tabLetters' },
+      { id: 'print', labelKey: 'tabPrintShare' },
+      { id: 'settings', labelKey: 'tabSettings' }
+    ];
+
+    function renderAppView() {
+      document.getElementById('view-auth').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+      document.getElementById('btn-lock').classList.remove('hidden');
+
+      const tabNav = document.getElementById('main-tabs');
+      tabNav.innerHTML = TABS.map(tab => `
+        <button type="button" role="tab" class="nav-tab" data-tab="${tab.id}"
+          aria-selected="${state.activeTab === tab.id ? 'true' : 'false'}">
+          ${esc(t(tab.labelKey))}
+        </button>
+      `).join('');
+
+      tabNav.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          renderAppView();
+        });
+      });
+
+      const container = document.getElementById('panel-container');
+      switch (state.activeTab) {
+        case 'dashboard': renderDashboard(container); break;
+        case 'emergency': renderEmergencyPanel(container); break;
+        case 'contacts': renderContactsPanel(container); break;
+        case 'meds': renderMedsPanel(container); break;
+        case 'docs': renderDocsPanel(container); break;
+        case 'accounts': renderAccountsPanel(container); break;
+        case 'care': renderCarePanel(container); break;
+        case 'letters': renderLettersPanel(container); break;
+        case 'print': renderPrintSharePanel(container); break;
+        case 'settings': renderSettingsPanel(container); break;
+      }
+    }
+
+    function renderDashboard(el) {
+      const d = state.data;
+      const complete = isEmergencyCardComplete(d);
+      const updated = d.meta.updatedAt ? new Date(d.meta.updatedAt).toLocaleString() : '-';
+      const cards = [
+        { tab: 'emergency', title: t('tabEmergency'), meta: d.profile.name || '—' },
+        { tab: 'contacts', title: t('tabContacts'), meta: `${d.profile.emergencyContacts.length}` },
+        { tab: 'meds', title: t('tabMeds'), meta: `${d.profile.allergies.length} / ${d.profile.medications.length}` },
+        { tab: 'docs', title: t('tabDocs'), meta: `${d.ids.length} / ${d.insurance.length}` },
+        { tab: 'accounts', title: t('tabAccounts'), meta: `${d.accounts.length}` },
+        { tab: 'care', title: t('tabCare'), meta: `${d.care.pets.length} / ${d.care.children.length}` },
+        { tab: 'letters', title: t('tabLetters'), meta: `${d.letters.length}` },
+        { tab: 'print', title: t('tabPrintShare'), meta: '3 Cards + HTML' },
+        { tab: 'settings', title: t('tabSettings'), meta: 'AES-256-GCM' }
+      ];
+
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h1>${esc(t('tabDashboard'))}</h1>
+              <p class="muted" style="margin:0;">${esc(t('lastUpdated'))}: ${esc(updated)}</p>
+            </div>
+            <span class="badge ${complete ? 'badge-ok' : 'badge-warn'}">
+              ${esc(complete ? t('cardStatusComplete') : t('cardStatusIncomplete'))}
+            </span>
+          </div>
+          <div class="grid-3">
+            ${cards.map(c => `
+              <button type="button" class="module-card" data-goto="${c.tab}">
+                <strong>${esc(c.title)}</strong>
+                <span class="muted">${esc(c.meta)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      el.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.goto;
+          renderAppView();
+        });
+      });
+    }
+
+    function renderEmergencyPanel(el) {
+      const p = state.data.profile;
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h2>${esc(t('tabEmergency'))}</h2>
+            <button type="button" class="btn-primary" id="save-emergency">${esc(t('saveBtn'))}</button>
+          </div>
+          <div class="alert alert-warn">${esc(t('medicalNote'))}</div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="p-name">${esc(t('name'))} *</label>
+              <input id="p-name" type="text" value="${esc(p.name)}" />
+            </div>
+            <div class="field">
+              <label for="p-birth">${esc(t('birthDate'))}</label>
+              <input id="p-birth" type="date" value="${esc(p.birthDate)}" />
+            </div>
+            <div class="field">
+              <label for="p-blood">${esc(t('bloodType'))}</label>
+              <select id="p-blood">
+                ${['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', '未知 / Unknown'].map(v =>
+                  `<option value="${esc(v)}" ${p.bloodType === v ? 'selected' : ''}>${esc(v || '—')}</option>`
+                ).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="p-reminder">${esc(t('keyReminder'))} *</label>
+            <textarea id="p-reminder">${esc(p.keyReminder)}</textarea>
+          </div>
+          <label class="checkbox-row">
+            <input id="p-show-print" type="checkbox" ${p.showOnPrint !== false ? 'checked' : ''} />
+            <span>${esc(t('showOnPrint'))}</span>
+          </label>
+          <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1rem;">
+            <button type="button" id="jump-contacts">${esc(t('tabContacts'))} (${p.emergencyContacts.length})</button>
+            <button type="button" id="jump-meds">${esc(t('tabMeds'))} (${p.allergies.length + p.medications.length})</button>
+            <button type="button" class="btn-accent" id="jump-print">${esc(t('tabPrintShare'))}</button>
+          </div>
+        </div>
+      `;
+
+      const saveFn = async () => {
+        p.name = document.getElementById('p-name').value.trim();
+        p.birthDate = document.getElementById('p-birth').value;
+        p.bloodType = document.getElementById('p-blood').value;
+        p.keyReminder = document.getElementById('p-reminder').value.trim();
+        p.showOnPrint = document.getElementById('p-show-print').checked;
+        await persistCurrentData();
+      };
+      document.getElementById('save-emergency').addEventListener('click', saveFn);
+      document.getElementById('jump-contacts').addEventListener('click', async () => { await saveFn(); state.activeTab = 'contacts'; renderAppView(); });
+      document.getElementById('jump-meds').addEventListener('click', async () => { await saveFn(); state.activeTab = 'meds'; renderAppView(); });
+      document.getElementById('jump-print').addEventListener('click', async () => { await saveFn(); state.activeTab = 'print'; renderAppView(); });
+    }
+
+    function renderListEditor(container, { title, warning, items, fields, onAdd, onSave }) {
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h2>${esc(title)}</h2>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" id="list-add-btn">+ ${esc(t('addBtn'))}</button>
+              <button type="button" class="btn-primary" id="list-save-btn">${esc(t('saveBtn'))}</button>
+            </div>
+          </div>
+          ${warning ? `<div class="alert alert-warn">${esc(warning)}</div>` : ''}
+          <div id="list-items-wrap">
+            ${items.length === 0 ? `<p class="muted">—</p>` : items.map((item, idx) => `
+              <div class="item-box" data-idx="${idx}">
+                <div class="item-box-head">
+                  <strong>#${idx + 1}</strong>
+                  <button type="button" class="btn-sm btn-danger" data-del="${idx}">${esc(t('removeBtn'))}</button>
+                </div>
+                <div class="grid-2">
+                  ${fields.map(f => {
+                    const id = `f-${idx}-${f.key}`;
+                    if (f.type === 'checkbox') {
+                      return `<label class="checkbox-row"><input id="${id}" data-key="${f.key}" type="checkbox" ${item[f.key] ? 'checked' : ''} /><span>${esc(f.label)}</span></label>`;
+                    }
+                    if (f.type === 'select') {
+                      return `<div class="field"><label for="${id}">${esc(f.label)}</label><select id="${id}" data-key="${f.key}">
+                        ${f.options.map(o => `<option value="${esc(o.value)}" ${item[f.key] === o.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+                      </select></div>`;
+                    }
+                    if (f.type === 'textarea') {
+                      return `<div class="field" style="grid-column:1/-1;"><label for="${id}">${esc(f.label)}</label><textarea id="${id}" data-key="${f.key}">${esc(item[f.key])}</textarea></div>`;
+                    }
+                    return `<div class="field"><label for="${id}">${esc(f.label)}</label><input id="${id}" data-key="${f.key}" type="${f.type || 'text'}" value="${esc(item[f.key])}" /></div>`;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      function collect() {
+        const boxes = container.querySelectorAll('.item-box');
+        const next = [];
+        boxes.forEach(box => {
+          const obj = {};
+          fields.forEach(f => {
+            const input = box.querySelector(`[data-key="${f.key}"]`);
+            if (!input) return;
+            if (f.type === 'checkbox') obj[f.key] = input.checked;
+            else if (f.type === 'number') obj[f.key] = Number(input.value) || 1;
+            else obj[f.key] = input.value.trim();
+          });
+          next.push(obj);
+        });
+        return next;
+      }
+
+      container.querySelector('#list-add-btn').addEventListener('click', () => {
+        const cur = collect();
+        cur.push(onAdd());
+        onSave(cur, false);
+      });
+      container.querySelector('#list-save-btn').addEventListener('click', () => onSave(collect(), true));
+      container.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cur = collect();
+          cur.splice(Number(btn.dataset.del), 1);
+          onSave(cur, false);
+        });
+      });
+    }
+
+    function renderContactsPanel(el) {
+      renderListEditor(el, {
+        title: t('tabContacts'),
+        items: state.data.profile.emergencyContacts,
+        fields: [
+          { key: 'name', label: t('contactName') },
+          { key: 'relation', label: t('relation') },
+          { key: 'phone', label: t('phone'), type: 'tel' },
+          { key: 'priority', label: t('priority'), type: 'number' },
+          { key: 'note', label: t('note') }
+        ],
+        onAdd: () => ({ name: '', relation: '', phone: '', priority: state.data.profile.emergencyContacts.length + 1, note: '' }),
+        onSave: async (list, persist) => {
+          state.data.profile.emergencyContacts = list;
+          if (persist) await persistCurrentData();
+          renderContactsPanel(el);
+        }
+      });
+    }
+
+    function renderMedsPanel(el) {
+      el.innerHTML = `<div id="allergies-slot"></div><div id="meds-slot"></div>`;
+      renderListEditor(el.querySelector('#allergies-slot'), {
+        title: t('allergies'),
+        warning: t('medicalNote'),
+        items: state.data.profile.allergies,
+        fields: [
+          { key: 'name', label: t('allergyName') },
+          { key: 'reaction', label: t('reaction') },
+          { key: 'note', label: t('note') }
+        ],
+        onAdd: () => ({ name: '', reaction: '', note: '' }),
+        onSave: async (list, persist) => {
+          state.data.profile.allergies = list;
+          if (persist) await persistCurrentData();
+          renderMedsPanel(el);
+        }
+      });
+      renderListEditor(el.querySelector('#meds-slot'), {
+        title: t('medications'),
+        items: state.data.profile.medications,
+        fields: [
+          { key: 'name', label: t('medName') },
+          { key: 'dose', label: t('dose') },
+          { key: 'frequency', label: t('frequency') },
+          { key: 'note', label: t('note') }
+        ],
+        onAdd: () => ({ name: '', dose: '', frequency: '', note: '' }),
+        onSave: async (list, persist) => {
+          state.data.profile.medications = list;
+          if (persist) await persistCurrentData();
+          renderMedsPanel(el);
+        }
+      });
+    }
+
+    function renderDocsPanel(el) {
+      el.innerHTML = `<div id="ids-slot"></div><div id="ins-slot"></div>`;
+      renderListEditor(el.querySelector('#ids-slot'), {
+        title: t('idsSection'),
+        items: state.data.ids,
+        fields: [
+          { key: 'type', label: t('docType') },
+          { key: 'numberHint', label: t('numberHint') },
+          { key: 'location', label: t('location') },
+          { key: 'note', label: t('note') }
+        ],
+        onAdd: () => ({ type: '', numberHint: '', location: '', note: '' }),
+        onSave: async (list, persist) => {
+          state.data.ids = list;
+          if (persist) await persistCurrentData();
+          renderDocsPanel(el);
+        }
+      });
+      renderListEditor(el.querySelector('#ins-slot'), {
+        title: t('insuranceSection'),
+        items: state.data.insurance,
+        fields: [
+          { key: 'type', label: t('docType') },
+          { key: 'provider', label: t('provider') },
+          { key: 'numberHint', label: t('numberHint') },
+          { key: 'location', label: t('location') },
+          { key: 'contact', label: t('contactInfo') },
+          { key: 'note', label: t('note') }
+        ],
+        onAdd: () => ({ type: '', provider: '', numberHint: '', location: '', contact: '', note: '' }),
+        onSave: async (list, persist) => {
+          state.data.insurance = list;
+          if (persist) await persistCurrentData();
+          renderDocsPanel(el);
+        }
+      });
+    }
+
+    function renderAccountsPanel(el) {
+      renderListEditor(el, {
+        title: t('tabAccounts'),
+        warning: t('accountWarning'),
+        items: state.data.accounts,
+        fields: [
+          { key: 'service', label: t('serviceName') },
+          { key: 'usernameHint', label: t('usernameHint') },
+          { key: 'whereToFind', label: t('whereToFind') },
+          { key: 'recoveryHint', label: t('recoveryHint') },
+          { key: 'familyHandle', label: t('familyHandle'), type: 'checkbox' },
+          { key: 'note', label: t('note') }
+        ],
+        onAdd: () => ({ service: '', usernameHint: '', whereToFind: '', recoveryHint: '', familyHandle: true, note: '' }),
+        onSave: async (list, persist) => {
+          state.data.accounts = list;
+          if (persist) await persistCurrentData();
+          renderAccountsPanel(el);
+        }
+      });
+    }
+
+    function renderCarePanel(el) {
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h2>${esc(t('carePreferences'))}</h2>
+            <button type="button" class="btn-primary" id="save-care-pref">${esc(t('saveBtn'))}</button>
+          </div>
+          <div class="alert alert-warn">${esc(t('careWarning'))}</div>
+          <div class="field">
+            <label for="care-pref-text">${esc(t('carePreferences'))}</label>
+            <textarea id="care-pref-text">${esc(state.data.care.preferences)}</textarea>
+          </div>
+        </div>
+        <div id="pets-slot"></div>
+        <div id="kids-slot"></div>
+      `;
+      document.getElementById('save-care-pref').addEventListener('click', async () => {
+        state.data.care.preferences = document.getElementById('care-pref-text').value.trim();
+        await persistCurrentData();
+      });
+      renderListEditor(el.querySelector('#pets-slot'), {
+        title: t('petsSection'),
+        items: state.data.care.pets,
+        fields: [
+          { key: 'name', label: t('petName') },
+          { key: 'feeding', label: t('feeding') },
+          { key: 'vet', label: t('vet') },
+          { key: 'keyLocation', label: t('keyLocation') }
+        ],
+        onAdd: () => ({ name: '', feeding: '', vet: '', keyLocation: '' }),
+        onSave: async (list, persist) => {
+          state.data.care.pets = list;
+          if (persist) await persistCurrentData();
+          renderCarePanel(el);
+        }
+      });
+      renderListEditor(el.querySelector('#kids-slot'), {
+        title: t('childrenSection'),
+        items: state.data.care.children,
+        fields: [
+          { key: 'name', label: t('childName') },
+          { key: 'school', label: t('school') },
+          { key: 'contact', label: t('contactInfo') },
+          { key: 'pickup', label: t('pickup') }
+        ],
+        onAdd: () => ({ name: '', school: '', contact: '', pickup: '' }),
+        onSave: async (list, persist) => {
+          state.data.care.children = list;
+          if (persist) await persistCurrentData();
+          renderCarePanel(el);
+        }
+      });
+    }
+
+    function renderLettersPanel(el) {
+      renderListEditor(el, {
+        title: t('tabLetters'),
+        warning: t('lettersWarning'),
+        items: state.data.letters,
+        fields: [
+          { key: 'title', label: t('letterTitle') },
+          {
+            key: 'unlockType',
+            label: t('unlockType'),
+            type: 'select',
+            options: [
+              { value: 'now', label: t('unlockNow') },
+              { value: 'date', label: t('unlockDate') },
+              { value: 'event', label: t('unlockEvent') }
+            ]
+          },
+          { key: 'unlockValue', label: t('unlockValue') },
+          { key: 'showInReadonly', label: t('showInReadonly'), type: 'checkbox' },
+          { key: 'content', label: t('letterContent'), type: 'textarea' }
+        ],
+        onAdd: () => ({ title: '', content: '', unlockType: 'now', unlockValue: '', showInReadonly: true }),
+        onSave: async (list, persist) => {
+          state.data.letters = list;
+          if (persist) await persistCurrentData();
+          renderLettersPanel(el);
+        }
+      });
+    }
+
+    /* ============================================================
+     * 9. 打印三张卡 & 导出加密备份 / 加密只读 HTML 包
+     * ============================================================ */
+    function buildPrintCardHTML() {
+      const d = state.data;
+      const p = d.profile;
+      const contacts = sortedContacts(d);
+      const isZh = state.lang === 'zh-CN';
+      const dateStr = new Date().toLocaleDateString();
+      const disclaimer = isZh
+        ? '仅作紧急信息参考，非医疗/法律建议；不含明文密码'
+        : 'Informational only — NOT medical/legal advice; no plaintext passwords';
+
+      const allergyText = p.allergies.length
+        ? p.allergies.map(a => `${a.name}${a.reaction ? `(${a.reaction})` : ''}`).join('；')
+        : (isZh ? '无已知记录' : 'None listed');
+      const medText = p.medications.length
+        ? p.medications.map(m => `${m.name} ${m.dose} ${m.frequency}`.trim()).join('；')
+        : (isZh ? '无常用药记录' : 'None listed');
+
+      if (state.printMode === 'wallet') {
+        return `
+          <div class="print-sheet wallet-sheet">
+            <div class="wallet-card">
+              <div>
+                <h4>
+                  <span>${isZh ? '紧急联系卡 (正面)' : 'EMERGENCY CARD (FRONT)'}</span>
+                  <span>${esc(p.bloodType || '')}</span>
+                </h4>
+                <p><strong>${isZh ? '姓名' : 'Name'}:</strong> ${esc(p.name || '—')} ${p.birthDate ? `(${esc(p.birthDate)})` : ''}</p>
+                <p><strong>${isZh ? '紧急联系人' : 'Emergency Contacts'}:</strong></p>
+                <ul>
+                  ${contacts.slice(0, 3).map(c => `<li>• ${esc(c.name)} (${esc(c.relation)}): <strong>${esc(c.phone)}</strong></li>`).join('') || '<li>—</li>'}
+                </ul>
+              </div>
+              <p style="font-size:7pt; border-top:0.5pt solid #000; padding-top:1mm;">${esc(disclaimer)}</p>
+            </div>
+            <div class="wallet-card">
+              <div>
+                <h4><span>${isZh ? '医疗与提醒 (背面)' : 'MEDICAL & NOTE (BACK)'}</span><span>${esc(dateStr)}</span></h4>
+                <p><strong>${isZh ? '过敏' : 'Allergies'}:</strong> ${esc(allergyText)}</p>
+                <p><strong>${isZh ? '常用药' : 'Meds'}:</strong> ${esc(medText)}</p>
+                <p><strong>${isZh ? '关键提醒' : 'Key Note'}:</strong> ${esc(p.keyReminder || '—')}</p>
+              </div>
+              <p style="font-size:7pt; border-top:0.5pt solid #000; padding-top:1mm;">${esc(state.printReadonlyHint || disclaimer)}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.printMode === 'fridge') {
+        return `
+          <div class="print-sheet fridge-card">
+            <h2>${isZh ? '🚨 家庭紧急信息卡（贴于冰箱醒目处）' : '🚨 HOME EMERGENCY CARD (FRIDGE)'}</h2>
+            <div class="fridge-box">
+              <strong>${isZh ? '姓名' : 'NAME'}:</strong> ${esc(p.name || '—')}
+              &nbsp;&nbsp;|&nbsp;&nbsp;
+              <strong>${isZh ? '血型' : 'BLOOD'}:</strong> ${esc(p.bloodType || '—')}
+              ${p.birthDate ? `&nbsp;&nbsp;|&nbsp;&nbsp;<strong>${isZh ? '出生日期' : 'DOB'}:</strong> ${esc(p.birthDate)}` : ''}
+            </div>
+            <div class="fridge-box">
+              <strong>${isZh ? '★ 紧急联系人（按优先级）' : '★ EMERGENCY CONTACTS'}</strong>
+              <ul style="margin:2mm 0 0; padding-left:5mm;">
+                ${contacts.map(c => `<li><strong>${esc(c.name)}</strong> (${esc(c.relation)}) — <strong>${esc(c.phone)}</strong> ${c.note ? `[${esc(c.note)}]` : ''}</li>`).join('') || '<li>—</li>'}
+              </ul>
+            </div>
+            <div class="fridge-box">
+              <strong>${isZh ? '⚠️ 过敏史' : '⚠️ ALLERGIES'}:</strong> ${esc(allergyText)}<br/>
+              <strong>${isZh ? '💊 常用药' : '💊 MEDICATIONS'}:</strong> ${esc(medText)}
+            </div>
+            <div class="fridge-box">
+              <strong>${isZh ? '📌 关键提醒' : '📌 KEY REMINDER'}:</strong> ${esc(p.keyReminder || '—')}
+            </div>
+            ${state.printReadonlyHint ? `<div class="fridge-box"><strong>${isZh ? '🔒 只读电子档案提示' : '🔒 READ-ONLY ARCHIVE HINT'}:</strong> ${esc(state.printReadonlyHint)}</div>` : ''}
+            <div class="print-footer">
+              <span>${esc(disclaimer)}</span>
+              <span>${isZh ? '打印日期' : 'Printed'}: ${esc(dateStr)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="print-sheet emergency-sheet">
+          <h2>${isZh ? '家庭应急与照护说明书（A4 急救完整版）' : 'Family Emergency & Care Sheet (A4)'}</h2>
+          <div class="emergency-section">
+            <h3>1. ${isZh ? '基础信息与关键提醒' : 'Core Profile & Key Reminder'}</h3>
+            <p><strong>${isZh ? '姓名' : 'Name'}:</strong> ${esc(p.name || '—')} | <strong>${isZh ? '出生日期' : 'DOB'}:</strong> ${esc(p.birthDate || '—')} | <strong>${isZh ? '血型' : 'Blood'}:</strong> ${esc(p.bloodType || '—')}</p>
+            <p><strong>${isZh ? '关键提醒' : 'Key Reminder'}:</strong> ${esc(p.keyReminder || '—')}</p>
+          </div>
+
+          <div class="emergency-section">
+            <h3>2. ${isZh ? '紧急联系人' : 'Emergency Contacts'}</h3>
+            <table class="print-table">
+              <thead><tr><th>#</th><th>${isZh ? '姓名' : 'Name'}</th><th>${isZh ? '关系' : 'Relation'}</th><th>${isZh ? '电话' : 'Phone'}</th><th>${isZh ? '备注' : 'Note'}</th></tr></thead>
+              <tbody>
+                ${contacts.map(c => `<tr><td>${esc(c.priority)}</td><td>${esc(c.name)}</td><td>${esc(c.relation)}</td><td><strong>${esc(c.phone)}</strong></td><td>${esc(c.note)}</td></tr>`).join('') || '<tr><td colspan="5">—</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="emergency-section">
+            <h3>3. ${isZh ? '过敏与常用药（仅个人记录，非医疗建议）' : 'Allergies & Medications (Not Medical Advice)'}</h3>
+            <p><strong>${isZh ? '过敏' : 'Allergies'}:</strong> ${esc(allergyText)}</p>
+            <p><strong>${isZh ? '常用药' : 'Medications'}:</strong> ${esc(medText)}</p>
+          </div>
+
+          <div class="emergency-section">
+            <h3>4. ${isZh ? '证件与保险存放位置' : 'ID & Insurance Locations'}</h3>
+            <table class="print-table">
+              <thead><tr><th>${isZh ? '类型' : 'Type'}</th><th>${isZh ? '机构/提示' : 'Issuer / Hint'}</th><th>${isZh ? '存放位置' : 'Location'}</th><th>${isZh ? '联系/备注' : 'Contact / Note'}</th></tr></thead>
+              <tbody>
+                ${d.ids.map(x => `<tr><td>${esc(x.type)}</td><td>${esc(x.numberHint)}</td><td>${esc(x.location)}</td><td>${esc(x.note)}</td></tr>`).join('')}
+                ${d.insurance.map(x => `<tr><td>${esc(x.type)}</td><td>${esc(x.provider)} ${esc(x.numberHint)}</td><td>${esc(x.location)}</td><td>${esc(x.contact)} ${esc(x.note)}</td></tr>`).join('')}
+                ${(d.ids.length + d.insurance.length === 0) ? '<tr><td colspan="4">—</td></tr>' : ''}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="emergency-section">
+            <h3>5. ${isZh ? '照护偏好、宠物与孩子安排' : 'Care Preferences, Pets & Children'}</h3>
+            <p><strong>${isZh ? '照护偏好（仅意愿，非法律文件）' : 'Care Wishes (Non-Legal)'}:</strong> ${esc(d.care.preferences || '—')}</p>
+            ${d.care.pets.length ? `<p><strong>${isZh ? '宠物' : 'Pets'}:</strong> ${d.care.pets.map(x => `${esc(x.name)} / ${esc(x.feeding)} / ${esc(x.vet)} / ${esc(x.keyLocation)}`).join('；')}</p>` : ''}
+            ${d.care.children.length ? `<p><strong>${isZh ? '孩子' : 'Children'}:</strong> ${d.care.children.map(x => `${esc(x.name)} / ${esc(x.school)} / ${esc(x.contact)} / ${esc(x.pickup)}`).join('；')}</p>` : ''}
+          </div>
+
+          ${state.printIncludeAccounts ? `
+            <div class="emergency-section">
+              <h3>6. ${isZh ? '关键账户说明（无明文密码）' : 'Key Account Hints (No Passwords)'}</h3>
+              <table class="print-table">
+                <thead><tr><th>${isZh ? '服务' : 'Service'}</th><th>${isZh ? '账号提示' : 'User Hint'}</th><th>${isZh ? '去哪里找/找谁' : 'Where to Find'}</th><th>${isZh ? '恢复提示' : 'Recovery'}</th></tr></thead>
+                <tbody>
+                  ${d.accounts.map(a => `<tr><td>${esc(a.service)}</td><td>${esc(a.usernameHint)}</td><td>${esc(a.whereToFind)}</td><td>${esc(a.recoveryHint)}</td></tr>`).join('') || '<tr><td colspan="4">—</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+
+          ${state.printReadonlyHint ? `<p><strong>${isZh ? '只读包提示' : 'Read-Only Package Hint'}:</strong> ${esc(state.printReadonlyHint)}</p>` : ''}
+
+          <div class="print-footer">
+            <span>${esc(disclaimer)}</span>
+            <span>${isZh ? '更新于' : 'Updated'}: ${esc((d.meta.updatedAt || '').slice(0, 10))} | ${isZh ? '打印于' : 'Printed'}: ${esc(dateStr)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function buildReadOnlyStandaloneHtml(encryptedBundle, expiryReminder) {
+      const bundleJson = JSON.stringify(encryptedBundle).replace(/</g, '\\u003c');
+      const expirySafe = esc(expiryReminder || '');
+      const openScript = '<' + 'script>';
+      const closeScript = '<' + '/script>';
+
+      return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>家庭应急只读档案 | Read-Only Emergency Package</title>
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --text:#111827; --border:#cbd5e1; --primary:#1e3a5f; --warn-bg:#fffbeb; --warn:#92400e; --fs:16px; }
+  html[data-large="true"] { --fs:20px; }
+  html[data-hc="true"] { --bg:#000; --card:#0a0a0a; --text:#fff; --border:#fff; --primary:#ffd60a; --warn-bg:#241b00; --warn:#fde047; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-size:var(--fs); line-height:1.6; background:var(--bg); color:var(--text); }
+  .banner { background:var(--warn-bg); color:var(--warn); padding:0.6rem 1rem; text-align:center; font-weight:700; border-bottom:1px solid var(--border); }
+  .wrap { max-width:900px; margin:1.25rem auto 3rem; padding:0 1rem; }
+  .card { background:var(--card); border:1.5px solid var(--border); border-radius:10px; padding:1.25rem; margin-bottom:1rem; }
+  .bar { display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+  button { padding:0.5rem 0.9rem; border-radius:8px; border:1.5px solid var(--border); background:var(--card); color:var(--text); font-weight:600; cursor:pointer; font-size:0.95rem; }
+  .btn-primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+  html[data-hc="true"] .btn-primary { color:#000; }
+  input[type="password"] { width:100%; max-width:360px; padding:0.6rem; font-size:1rem; border:1.5px solid var(--border); border-radius:8px; background:var(--card); color:var(--text); }
+  table { width:100%; border-collapse:collapse; margin-top:0.5rem; }
+  th, td { border:1px solid var(--border); padding:0.45rem 0.6rem; text-align:left; vertical-align:top; }
+  .hidden { display:none !important; }
+  .err { color:#b91c1c; font-weight:700; margin-top:0.5rem; }
+  .letter-box { border:1px solid var(--border); padding:0.85rem; border-radius:8px; margin-bottom:0.75rem; white-space:pre-wrap; }
+  @media print { .no-print { display:none !important; } body { background:#fff !important; color:#000 !important; } .card { border:1pt solid #000; } }
+</style>
+</head>
+<body>
+  <div class="banner">⚠️ 只读应急档案（不可编辑）：仅供参考，不是医疗诊断/治疗建议，也不是法律文件或正式遗嘱。 | Read-Only Emergency Archive: NOT medical or legal advice.</div>
+  <div class="wrap">
+    <div class="bar no-print">
+      <strong>🔒 家庭应急只读包 / Read-Only Package</strong>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+        <button type="button" id="ro-large">大字 / Large</button>
+        <button type="button" id="ro-hc">高对比 / Contrast</button>
+        <button type="button" id="ro-print" class="btn-primary hidden">打印 / Print</button>
+      </div>
+    </div>
+
+    <div id="ro-unlock" class="card no-print">
+      <h1 style="margin-top:0;">输入口令查看只读档案 / Enter Passcode</h1>
+      ${expirySafe ? `<p><strong>更新提醒日期 / Review Date:</strong> ${expirySafe}</p>` : ''}
+      <p>本文件完全离线解密，不发起任何网络请求，解密后仅可查看和打印，不可修改。</p>
+      <form id="ro-form">
+        <label for="ro-pwd" style="display:block;font-weight:700;margin-bottom:0.4rem;">只读口令 / Passcode</label>
+        <input id="ro-pwd" type="password" required autocomplete="off" />
+        <button type="submit" class="btn-primary" style="margin-left:0.5rem;">解密查看 / Decrypt</button>
+        <div id="ro-err" class="err hidden" role="alert"></div>
+      </form>
+    </div>
+
+    <div id="ro-content" class="hidden"></div>
+  </div>
+${openScript}
+(() => {
+  'use strict';
+  const ENCRYPTED_BUNDLE = ${bundleJson};
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function el(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = String(text);
+    if (cls) node.className = cls;
+    return node;
+  }
+
+  function addSection(root, title) {
+    const card = el('section', null, 'card');
+    card.appendChild(el('h2', title));
+    root.appendChild(card);
+    return card;
+  }
+
+  function addTable(parent, headers, rows) {
+    if (!rows || !rows.length) { parent.appendChild(el('p', '—')); return; }
+    const tbl = document.createElement('table');
+    const thead = document.createElement('thead');
+    const trh = document.createElement('tr');
+    headers.forEach(h => trh.appendChild(el('th', h)));
+    thead.appendChild(trh);
+    tbl.appendChild(thead);
+    const tbody = document.createElement('tbody');
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      r.forEach(cell => tr.appendChild(el('td', cell || '—')));
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    parent.appendChild(tbl);
+  }
+
+  function renderReadOnly(data) {
+    const root = document.getElementById('ro-content');
+    root.textContent = '';
+
+    if (data.profile) {
+      const p = data.profile;
+      const s = addSection(root, '1. 紧急卡 / Emergency Card');
+      s.appendChild(el('p', '姓名 / Name: ' + (p.name || '—') + ' | 出生日期 / DOB: ' + (p.birthDate || '—') + ' | 血型 / Blood: ' + (p.bloodType || '—')));
+      s.appendChild(el('p', '关键提醒 / Key Reminder: ' + (p.keyReminder || '—')));
+    }
+
+    if (data.emergencyContacts) {
+      const s = addSection(root, '2. 紧急联系人 / Emergency Contacts');
+      addTable(s, ['优先级 / Priority', '姓名 / Name', '关系 / Relation', '电话 / Phone', '备注 / Note'],
+        data.emergencyContacts.map(c => [c.priority, c.name, c.relation, c.phone, c.note]));
+    }
+
+    if (data.allergies || data.medications) {
+      const s = addSection(root, '3. 过敏与常用药 / Allergies & Medications (非医疗建议 / Not Medical Advice)');
+      if (data.allergies) {
+        s.appendChild(el('h3', '过敏 / Allergies'));
+        addTable(s, ['过敏原 / Allergen', '反应 / Reaction', '备注 / Note'], data.allergies.map(a => [a.name, a.reaction, a.note]));
+      }
+      if (data.medications) {
+        s.appendChild(el('h3', '常用药 / Medications'));
+        addTable(s, ['药名 / Medication', '剂量 / Dose', '频率 / Frequency', '备注 / Note'], data.medications.map(m => [m.name, m.dose, m.frequency, m.note]));
+      }
+    }
+
+    if (data.ids || data.insurance) {
+      const s = addSection(root, '4. 证件与保险位置 / IDs & Insurance');
+      if (data.ids) {
+        s.appendChild(el('h3', '证件 / IDs'));
+        addTable(s, ['类型 / Type', '编号提示 / Hint', '存放位置 / Location', '备注 / Note'], data.ids.map(x => [x.type, x.numberHint, x.location, x.note]));
+      }
+      if (data.insurance) {
+        s.appendChild(el('h3', '保险 / Insurance'));
+        addTable(s, ['类型 / Type', '机构 / Provider', '编号提示 / Hint', '存放位置 / Location', '联系 / Contact', '备注 / Note'],
+          data.insurance.map(x => [x.type, x.provider, x.numberHint, x.location, x.contact, x.note]));
+      }
+    }
+
+    if (data.accounts) {
+      const s = addSection(root, '5. 关键账户说明 / Account Hints (不含明文密码 / No Passwords)');
+      addTable(s, ['服务 / Service', '用户名提示 / User Hint', '去哪里找 / Where to Find', '恢复提示 / Recovery', '备注 / Note'],
+        data.accounts.map(a => [a.service, a.usernameHint, a.whereToFind, a.recoveryHint, a.note]));
+    }
+
+    if (data.care) {
+      const s = addSection(root, '6. 照护偏好、宠物与孩子 / Care, Pets & Children (非法律文件 / Non-Legal)');
+      s.appendChild(el('p', '照护偏好 / Wishes: ' + (data.care.preferences || '—')));
+      if (data.care.pets && data.care.pets.length) {
+        s.appendChild(el('h3', '宠物 / Pets'));
+        addTable(s, ['名字 / Name', '喂食 / Feeding', '兽医 / Vet', '钥匙位置 / Key'], data.care.pets.map(x => [x.name, x.feeding, x.vet, x.keyLocation]));
+      }
+      if (data.care.children && data.care.children.length) {
+        s.appendChild(el('h3', '孩子 / Children'));
+        addTable(s, ['姓名 / Name', '学校 / School', '联系人 / Contact', '接送 / Pickup'], data.care.children.map(x => [x.name, x.school, x.contact, x.pickup]));
+      }
+    }
+
+    if (data.letters && data.letters.length) {
+      const s = addSection(root, '7. 给家人的信 / Letters (非法律遗嘱 / Not a Legal Will)');
+      const today = new Date().toISOString().slice(0, 10);
+      data.letters.forEach(l => {
+        const box = el('div', null, 'letter-box');
+        box.appendChild(el('h3', l.title || '无标题 / Untitled'));
+        if (l.unlockType === 'date' && l.unlockValue && today < l.unlockValue) {
+          box.appendChild(el('p', '⏳ 设定开启日期 / Scheduled Date: ' + l.unlockValue + '（当前设备日期未到 / Before target date）'));
+          const revealBtn = el('button', '仍需提前查看 / Reveal Anyway');
+          revealBtn.type = 'button';
+          revealBtn.addEventListener('click', () => {
+            revealBtn.remove();
+            box.appendChild(el('div', l.content));
+          });
+          box.appendChild(revealBtn);
+        } else {
+          if (l.unlockType === 'event' && l.unlockValue) {
+            box.appendChild(el('p', '📌 触发说明 / Condition: ' + l.unlockValue));
+          }
+          box.appendChild(el('div', l.content));
+        }
+        s.appendChild(box);
+      });
+    }
+
+    const meta = addSection(root, '档案信息 / Metadata');
+    meta.appendChild(el('p', '导出时间 / Exported At: ' + (data.exportedAt || '—') + (data.expiryReminder ? ' | 更新提醒 / Review By: ' + data.expiryReminder : '')));
+  }
+
+  document.getElementById('ro-large').addEventListener('click', () => {
+    document.documentElement.dataset.large = document.documentElement.dataset.large === 'true' ? 'false' : 'true';
+  });
+  document.getElementById('ro-hc').addEventListener('click', () => {
+    document.documentElement.dataset.hc = document.documentElement.dataset.hc === 'true' ? 'false' : 'true';
+  });
+  document.getElementById('ro-print').addEventListener('click', () => window.print());
+
+  document.getElementById('ro-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('ro-err');
+    err.classList.add('hidden');
+    const pwd = document.getElementById('ro-pwd').value;
+    try {
+      const salt = b64ToBytes(ENCRYPTED_BUNDLE.salt);
+      const iv = b64ToBytes(ENCRYPTED_BUNDLE.iv);
+      const ct = b64ToBytes(ENCRYPTED_BUNDLE.ciphertext);
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(pwd), 'PBKDF2', false, ['deriveKey']);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: ENCRYPTED_BUNDLE.iterations, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+      const payload = JSON.parse(new TextDecoder().decode(plainBuf));
+      renderReadOnly(payload);
+      document.getElementById('ro-unlock').classList.add('hidden');
+      document.getElementById('ro-content').classList.remove('hidden');
+      document.getElementById('ro-print').classList.remove('hidden');
+      document.getElementById('ro-pwd').value = '';
+    } catch (_) {
+      err.textContent = '口令错误，无法解密。 / Wrong passcode, cannot decrypt.';
+      err.classList.remove('hidden');
+    }
+  });
+})();
+${closeScript}
+</body>
+</html>`;
+    }
+
+    function renderPrintSharePanel(el) {
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-header no-print">
+            <h2>${esc(t('tabPrintShare'))}</h2>
+            <button type="button" class="btn-primary" id="btn-print-now">🖨️ ${esc(t('printNowBtn'))}</button>
+          </div>
+          <div class="no-print">
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+              <button type="button" class="${state.printMode === 'wallet' ? 'btn-primary' : ''}" data-pmode="wallet">${esc(t('printWallet'))}</button>
+              <button type="button" class="${state.printMode === 'fridge' ? 'btn-primary' : ''}" data-pmode="fridge">${esc(t('printFridge'))}</button>
+              <button type="button" class="${state.printMode === 'emergency' ? 'btn-primary' : ''}" data-pmode="emergency">${esc(t('printEmergency'))}</button>
+            </div>
+            <div class="field">
+              <label for="print-ro-hint">${esc(t('readonlyHintLabel'))}</label>
+              <input id="print-ro-hint" type="text" placeholder="${esc(t('readonlyHintPlaceholder'))}" value="${esc(state.printReadonlyHint)}" />
+            </div>
+            <label class="checkbox-row">
+              <input id="print-inc-acc" type="checkbox" ${state.printIncludeAccounts ? 'checked' : ''} />
+              <span>${esc(t('includeAccountsPrint'))}</span>
+            </label>
+          </div>
+          <div class="print-preview-wrap" id="print-sheet-root">
+            ${buildPrintCardHTML()}
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <h2>${esc(t('readonlyExportTitle'))}</h2>
+          <p class="muted">${esc(t('readonlyExportDesc'))}</p>
+          <div class="grid-2">
+            <div class="field">
+              <label for="ro-passphrase">${esc(t('readonlyPassphrase'))} *</label>
+              <input id="ro-passphrase" type="password" minlength="6" autocomplete="new-password" />
+            </div>
+            <div class="field">
+              <label for="ro-expiry">${esc(t('readonlyExpiry'))}</label>
+              <input id="ro-expiry" type="date" />
+            </div>
+          </div>
+          <p style="font-weight:600; margin-bottom:0.35rem;">${esc(t('readonlySections'))}</p>
+          <div class="grid-3">
+            <label class="checkbox-row"><input type="checkbox" id="ro-sec-profile" checked /><span>${esc(t('tabEmergency'))}</span></label>
+            <label class="checkbox-row"><input type="checkbox" id="ro-sec-contacts" checked /><span>${esc(t('tabContacts'))}</span></label>
+            <label class="checkbox-row"><input type="checkbox" id="ro-sec-meds" checked /><span>${esc(t('tabMeds'))}</span></label>
+            <label class="checkbox-row"><input type="checkbox" id="ro-sec-docs" checked /><span>${esc(t('tabDocs'))}</span></label>
+            <label class="checkbox-row"><input type="checkbox" id="ro-sec-care" checked /><span>${esc(t('tabCare'))}</span></label>
+            <label class="checkbox-row"><input type="checkbox" id="ro-sec-letters" checked /><span>${esc(t('tabLetters'))}</span></label>
+            <label class="checkbox-row"><input type="checkbox" id="ro-sec-accounts" /><span>${esc(t('tabAccounts'))}</span></label>
+          </div>
+          <div style="margin-top:0.85rem;">
+            <button type="button" class="btn-accent" id="btn-export-readonly">📦 ${esc(t('exportReadonlyBtn'))}</button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <h2>${esc(t('exportBackupTitle'))}</h2>
+          <p class="muted">${esc(t('exportBackupDesc'))}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn-primary" id="btn-export-backup">💾 ${esc(t('exportBackupBtn'))}</button>
+            <button type="button" id="btn-import-backup-dash">📂 ${esc(t('importBackupDashBtn'))}</button>
+            <input type="file" id="dash-import-file" accept=".json" class="hidden" />
+          </div>
+        </div>
+      `;
+
+      el.querySelectorAll('[data-pmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.printMode = btn.dataset.pmode;
+          renderPrintSharePanel(el);
+        });
+      });
+
+      document.getElementById('print-ro-hint').addEventListener('input', (e) => {
+        state.printReadonlyHint = e.target.value;
+        document.getElementById('print-sheet-root').innerHTML = buildPrintCardHTML();
+      });
+
+      document.getElementById('print-inc-acc').addEventListener('change', (e) => {
+        state.printIncludeAccounts = e.target.checked;
+        document.getElementById('print-sheet-root').innerHTML = buildPrintCardHTML();
+      });
+
+      document.getElementById('btn-print-now').addEventListener('click', () => window.print());
+
+      document.getElementById('btn-export-backup').addEventListener('click', async () => {
+        const encrypted = await encryptPayload(state.data, state.cryptoKey, state.saltBytes, state.iterations);
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadTextFile(`family-care-backup-${stamp}.enc.json`, JSON.stringify(encrypted, null, 2), 'application/json');
+        showToast(t('exportBackupBtn'));
+      });
+
+      document.getElementById('btn-import-backup-dash').addEventListener('click', () => {
+        document.getElementById('dash-import-file').click();
+      });
+      document.getElementById('dash-import-file').addEventListener('change', (e) => handleBackupFileImport(e, true));
+
+      document.getElementById('btn-export-readonly').addEventListener('click', async () => {
+        const pass = document.getElementById('ro-passphrase').value;
+        if (!pass || pass.length < 6) {
+          showToast(t('pwdTooShort'));
+          return;
+        }
+        const expiry = document.getElementById('ro-expiry').value;
+        const d = state.data;
+        const payload = {
+          version: 1,
+          readonly: true,
+          exportedAt: new Date().toISOString(),
+          expiryReminder: expiry || ''
+        };
+        if (document.getElementById('ro-sec-profile').checked) {
+          payload.profile = {
+            name: d.profile.name,
+            birthDate: d.profile.birthDate,
+            bloodType: d.profile.bloodType,
+            keyReminder: d.profile.keyReminder
+          };
+        }
+        if (document.getElementById('ro-sec-contacts').checked) payload.emergencyContacts = sortedContacts(d);
+        if (document.getElementById('ro-sec-meds').checked) {
+          payload.allergies = d.profile.allergies;
+          payload.medications = d.profile.medications;
+        }
+        if (document.getElementById('ro-sec-docs').checked) {
+          payload.ids = d.ids;
+          payload.insurance = d.insurance;
+        }
+        if (document.getElementById('ro-sec-care').checked) payload.care = d.care;
+        if (document.getElementById('ro-sec-accounts').checked) payload.accounts = d.accounts;
+        if (document.getElementById('ro-sec-letters').checked) {
+          payload.letters = d.letters.filter(l => l.showInReadonly !== false);
+        }
+
+        const roSalt = crypto.getRandomValues(new Uint8Array(16));
+        const roKey = await deriveAesKey(pass, roSalt, PBKDF2_ITERATIONS);
+        const encBundle = await encryptPayload(payload, roKey, roSalt, PBKDF2_ITERATIONS);
+        const html = buildReadOnlyStandaloneHtml(encBundle, expiry);
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadTextFile(`family-emergency-readonly-${stamp}.html`, html, 'text/html;charset=utf-8');
+        document.getElementById('ro-passphrase').value = '';
+        showToast(t('exportReadonlyBtn'));
+      });
+    }
+
+    /* ============================================================
+     * 10. 设置与安全面板（修改主密码、无障碍、威胁模型、彻底删除）
+     * ============================================================ */
+    function renderSettingsPanel(el) {
+      el.innerHTML = `
+        <div class="card">
+          <h2>${esc(t('a11yTitle'))}</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+            <label class="checkbox-row"><input id="set-large" type="checkbox" ${state.largeText ? 'checked' : ''} /><span>${esc(t('largeTextBtn'))}</span></label>
+            <label class="checkbox-row"><input id="set-hc" type="checkbox" ${state.highContrast ? 'checked' : ''} /><span>${esc(t('highContrastBtn'))}</span></label>
+            <label class="checkbox-row"><input id="set-rm" type="checkbox" ${state.reducedMotion ? 'checked' : ''} /><span>${esc(t('reducedMotionBtn'))}</span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>${esc(t('changePwdTitle'))}</h2>
+          <form id="change-pwd-form" style="max-width:500px;">
+            <div class="field"><label for="cp-old">${esc(t('oldPwd'))}</label><input id="cp-old" type="password" required /></div>
+            <div class="field"><label for="cp-new">${esc(t('newPwd'))}</label><input id="cp-new" type="password" required minlength="6" /></div>
+            <div class="field"><label for="cp-new2">${esc(t('confirmNewPwd'))}</label><input id="cp-new2" type="password" required minlength="6" /></div>
+            <button type="submit" class="btn-primary">${esc(t('changePwdBtn'))}</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>${esc(t('threatTitle'))}</h2>
+          <p style="white-space:pre-line;">${esc(t('threatBody'))}</p>
+        </div>
+
+        <div class="card" style="border-color: var(--danger);">
+          <h2 style="color: var(--danger);">${esc(t('dangerZoneTitle'))}</h2>
+          <p class="muted">${esc(t('dangerZoneDesc'))}</p>
+          <button type="button" class="btn-danger" id="btn-wipe-all">${esc(t('dangerZoneTitle'))}</button>
+        </div>
+      `;
+
+      document.getElementById('set-large').addEventListener('change', (e) => {
+        state.largeText = e.target.checked; savePrefs(); applyA11y();
+      });
+      document.getElementById('set-hc').addEventListener('change', (e) => {
+        state.highContrast = e.target.checked; savePrefs(); applyA11y();
+      });
+      document.getElementById('set-rm').addEventListener('change', (e) => {
+        state.reducedMotion = e.target.checked; savePrefs(); applyA11y();
+      });
+
+      document.getElementById('change-pwd-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const oldP = document.getElementById('cp-old').value;
+        const newP = document.getElementById('cp-new').value;
+        const newP2 = document.getElementById('cp-new2').value;
+        if (newP.length < 6) { showToast(t('pwdTooShort')); return; }
+        if (newP !== newP2) { showToast(t('pwdMismatch')); return; }
+        try {
+          const curRecord = await idbGetVault();
+          await decryptPayloadWithPassword(curRecord, oldP);
+          const newSalt = crypto.getRandomValues(new Uint8Array(16));
+          const newKey = await deriveAesKey(newP, newSalt, PBKDF2_ITERATIONS);
+          state.cryptoKey = newKey;
+          state.saltBytes = newSalt;
+          state.iterations = PBKDF2_ITERATIONS;
+          await persistCurrentData();
+          e.target.reset();
+        } catch (_) {
+          showToast(t('wrongPassword'));
+        }
+      });
+
+      document.getElementById('btn-wipe-all').addEventListener('click', async () => {
+        if (!confirm(t('wipeConfirmText'))) return;
+        await wipeAllLocalData();
+        renderAuthView();
+        showToast(t('wipedDone'));
+      });
+    }
+
+    /* ============================================================
+     * 11. 加密备份导入（支持未解锁页恢复 & 已解锁页覆盖导入）
+     * ============================================================ */
+    async function handleBackupFileImport(event, isUnlockedImport) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const promptMsg = state.lang === 'zh-CN'
+          ? '请输入该加密备份文件对应的主密码以解密导入：'
+          : 'Enter the password used to encrypt this backup file:';
+        const pwd = prompt(promptMsg);
+        if (!pwd) return;
+        const res = await decryptPayloadWithPassword(parsed, pwd);
+        const normalized = normalizeData(res.data);
+
+        if (isUnlockedImport && state.unlocked && state.cryptoKey) {
+          state.data = normalized;
+          await persistCurrentData();
+          state.activeTab = 'dashboard';
+          renderAppView();
+        } else {
+          const enc = await encryptPayload(normalized, res.key, res.saltBytes, res.iterations);
+          await idbPutVault(enc);
+          state.hasVault = true;
+          state.unlocked = true;
+          state.cryptoKey = res.key;
+          state.saltBytes = res.saltBytes;
+          state.iterations = res.iterations;
+          state.data = normalized;
+          state.activeTab = 'dashboard';
+          renderAppView();
+          showToast(t('savedOk'));
+        }
+      } catch (_) {
+        showToast(t('wrongPassword'));
+      }
+    }
+
+    /* ============================================================
+     * 12. 应用启动初始化
+     * ============================================================ */
+    async function init() {
+      loadPrefs();
+
+      if (!window.crypto || !window.crypto.subtle) {
+        const w = document.getElementById('crypto-warning');
+        w.textContent = t('cryptoUnavailable');
+        w.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-lang').addEventListener('click', () => {
+        state.lang = state.lang === 'zh-CN' ? 'en' : 'zh-CN';
+        savePrefs();
+        applyA11y();
+        if (state.unlocked) renderAppView(); else renderAuthView();
+      });
+
+      document.getElementById('btn-large-text').addEventListener('click', () => {
+        state.largeText = !state.largeText;
+        savePrefs();
+        applyA11y();
+      });
+
+      document.getElementById('btn-high-contrast').addEventListener('click', () => {
+        state.highContrast = !state.highContrast;
+        savePrefs();
+        applyA11y();
+      });
+
+      document.getElementById('btn-lock').addEventListener('click', () => {
+        state.unlocked = false;
+        state.cryptoKey = null;
+        state.data = null;
+        renderAuthView();
+      });
+
+      document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+      document.getElementById('btn-import-from-auth').addEventListener('click', () => {
+        document.getElementById('auth-import-file').click();
+      });
+      document.getElementById('auth-import-file').addEventListener('change', (e) => handleBackupFileImport(e, false));
+
+      document.getElementById('btn-wipe-from-auth').addEventListener('click', async () => {
+        if (!confirm(t('wipeConfirmText'))) return;
+        await wipeAllLocalData();
+        renderAuthView();
+        showToast(t('wipedDone'));
+      });
+
+      try {
+        const existing = await idbGetVault();
+        state.hasVault = Boolean(existing);
+      } catch (_) {
+        state.hasVault = false;
+      }
+
+      applyA11y();
+      renderAuthView();
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
