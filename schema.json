@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/family-care-handbook.v1.json",
+  "title": "Family Emergency & Care Handbook",
+  "description": "明文数据结构定义（落盘 IndexedDB、备份导出与只读分享前必须经 AES-256-GCM 加密）。严禁存放明文密码或完整高敏证件号。",
+  "type": "object",
+  "required": [
+    "version",
+    "profile",
+    "insurance",
+    "ids",
+    "accounts",
+    "care",
+    "letters",
+    "meta"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "name",
+        "birthDate",
+        "bloodType",
+        "allergies",
+        "medications",
+        "emergencyContacts",
+        "keyReminder"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD 或空字符串"
+        },
+        "bloodType": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "showOnPrint": {
+          "type": "boolean",
+          "default": true
+        },
+        "allergies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "reaction",
+              "note"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "reaction": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "medications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "dose",
+              "frequency",
+              "note"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "dose": {
+                "type": "string"
+              },
+              "frequency": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "emergencyContacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "relation",
+              "phone",
+              "priority",
+              "note"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "relation": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "priority": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "keyReminder": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "insurance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "provider",
+          "numberHint",
+          "location",
+          "contact",
+          "note"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "numberHint": {
+            "type": "string",
+            "description": "仅存后四位或提示，不存完整保单/证件号"
+          },
+          "location": {
+            "type": "string"
+          },
+          "contact": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "numberHint",
+          "location",
+          "note"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "numberHint": {
+            "type": "string",
+            "description": "仅存后四位或提示，不存完整证件号"
+          },
+          "location": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "accounts": {
+      "type": "array",
+      "description": "严禁存放明文密码，仅存账号线索与联系人。",
+      "items": {
+        "type": "object",
+        "required": [
+          "service",
+          "usernameHint",
+          "whereToFind",
+          "recoveryHint",
+          "note"
+        ],
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "usernameHint": {
+            "type": "string"
+          },
+          "whereToFind": {
+            "type": "string"
+          },
+          "recoveryHint": {
+            "type": "string"
+          },
+          "familyHandle": {
+            "type": "boolean",
+            "default": true
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "care": {
+      "type": "object",
+      "required": [
+        "preferences",
+        "pets",
+        "children"
+      ],
+      "properties": {
+        "preferences": {
+          "type": "string"
+        },
+        "pets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "feeding",
+              "vet",
+              "keyLocation"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "feeding": {
+                "type": "string"
+              },
+              "vet": {
+                "type": "string"
+              },
+              "keyLocation": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "school",
+              "contact",
+              "pickup"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "school": {
+                "type": "string"
+              },
+              "contact": {
+                "type": "string"
+              },
+              "pickup": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "letters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "content",
+          "unlockType",
+          "unlockValue",
+          "showInReadonly"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "unlockType": {
+            "type": "string",
+            "enum": [
+              "now",
+              "date",
+              "event"
+            ]
+          },
+          "unlockValue": {
+            "type": "string"
+          },
+          "showInReadonly": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "createdAt",
+        "updatedAt",
+        "language"
+      ],
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "language": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
