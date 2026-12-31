@@ -3,11 +3,13 @@ import type { EncryptedEnvelope } from '../types';
 export const PBKDF2_ITERATIONS = 310000;
 
 export function bytesToBase64(bytes: Uint8Array): string {
-  let bin = '';
-  for (let i = 0; i < bytes.length; i++) {
-    bin += String.fromCharCode(bytes[i]);
+  const chunkSize = 0x8000;
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, i + chunkSize);
+    parts.push(String.fromCharCode.apply(null, Array.from(slice)));
   }
-  return btoa(bin);
+  return btoa(parts.join(''));
 }
 
 export function base64ToBytes(b64: string): Uint8Array {
@@ -60,7 +62,7 @@ export async function encryptPayload<T>(
   );
 
   return {
-    format: 'family-care-handbook-encrypted',
+    format: 'openlifebinder-encrypted',
     version: 1,
     kdf: 'PBKDF2-SHA256',
     iterations,
@@ -92,4 +94,35 @@ export async function decryptPayloadWithPassword<T>(
   );
   const parsed = JSON.parse(new TextDecoder().decode(plainBuf)) as T;
   return { data: parsed, key, saltBytes, iterations };
+}
+
+export async function encryptBinaryWithKey(
+  arrayBuffer: ArrayBuffer,
+  key: CryptoKey
+): Promise<{ iv: string; ciphertext: Uint8Array }> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipherBuf = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv: iv as BufferSource },
+    key,
+    arrayBuffer
+  );
+  return {
+    iv: bytesToBase64(iv),
+    ciphertext: new Uint8Array(cipherBuf),
+  };
+}
+
+export async function decryptBinaryWithKey(
+  record: { iv: string; ciphertext: Uint8Array | ArrayBuffer },
+  key: CryptoKey
+): Promise<ArrayBuffer> {
+  const iv = base64ToBytes(record.iv);
+  const ct = record.ciphertext instanceof Uint8Array
+    ? record.ciphertext
+    : new Uint8Array(record.ciphertext);
+  return crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: iv as BufferSource },
+    key,
+    ct as BufferSource
+  );
 }
