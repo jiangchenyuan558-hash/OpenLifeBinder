@@ -1,5 +1,5 @@
-// Local-first offline cache Service Worker (same-origin static assets only)
-const CACHE_NAME = 'fech-static-v1';
+// OpenLifeBinder offline cache Service Worker (same-origin static assets only, zero analytics/uploads)
+const CACHE_NAME = 'openlifebinder-static-v1.1';
 const CORE_ASSETS = [
   './',
   './index.html',

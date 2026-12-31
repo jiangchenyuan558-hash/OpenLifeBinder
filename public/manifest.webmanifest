@@ -1,7 +1,7 @@
 {
-  "name": "家庭应急与照护说明书 | Family Emergency & Care Handbook",
-  "short_name": "CareHandbook",
-  "description": "本地优先、端到端加密、可打印的家庭应急与照护说明书",
+  "name": "OpenLifeBinder · 家庭应急与照护说明书",
+  "short_name": "OpenLifeBinder",
+  "description": "本地优先、端到端加密、老人友好、支持本地加密语音的家庭应急与照护说明书",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
