@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1e3a5f" />
-  <meta name="description" content="本地优先、端到端加密、可打印的家庭应急与照护说明书" />
-  <title>家庭应急与照护说明书 | Family Emergency & Care Handbook</title>
+  <meta name="description" content="OpenLifeBinder：本地优先、端到端加密、老人友好、支持本地加密语音的家庭应急与照护说明书" />
+  <title>OpenLifeBinder · 家庭应急与照护说明书</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
 </head>
@@ -13,20 +13,21 @@
   <a class="skip-link no-print" href="#main-content" data-i18n="skipToMain">跳到主要内容</a>
 
   <div class="disclaimer-bar no-print" role="note" data-i18n="globalDisclaimer">
-    ⚠️ 本工具仅用于家庭信息整理，不构成医疗诊断、治疗建议或法律文件/遗嘱；请勿存放任何明文密码。所有数据仅加密保存在本地。
+    ⚠️ 本工具仅用于家庭信息整理，不是医疗/法律建议，语音仅信息记录；请勿存放明文密码。所有文字与语音均仅在本地加密保存，零上传。
   </div>
 
   <header class="app-header no-print">
     <div class="header-inner">
       <div class="brand">
         <span aria-hidden="true">🩺</span>
-        <span data-i18n="appTitle">家庭应急与照护说明书</span>
+        <span data-i18n="appTitle">OpenLifeBinder · 家庭应急与照护说明书</span>
       </div>
       <div class="toolbar" role="group" aria-label="快捷工具">
+        <button type="button" class="btn-sm" id="btn-senior-mode" aria-pressed="false" data-i18n="seniorModeBtn">👴 老人模式</button>
         <button type="button" class="btn-sm" id="btn-lang" aria-label="切换语言">EN / 中文</button>
         <button type="button" class="btn-sm" id="btn-large-text" aria-pressed="false" data-i18n="largeTextBtn">大字模式</button>
         <button type="button" class="btn-sm" id="btn-high-contrast" aria-pressed="false" data-i18n="highContrastBtn">高对比</button>
-        <button type="button" class="btn-sm hidden" id="btn-lock" data-i18n="lockNow">锁定</button>
+        <button type="button" class="btn-sm hidden" id="btn-lock" data-i18n="lockNow">立即锁定</button>
       </div>
     </div>
   </header>
@@ -35,15 +36,11 @@
     <div id="crypto-warning" class="alert alert-danger hidden no-print" role="alert"></div>
 
     <section id="view-auth" class="no-print" aria-labelledby="auth-heading">
-      <div class="card" style="max-width: 620px; margin: 1.5rem auto;">
+      <div class="card" style="max-width: 660px; margin: 1.5rem auto;">
         <h1 id="auth-heading" data-i18n="authTitleCreate">创建本地加密档案</h1>
-        <p class="muted" id="auth-subtitle" data-i18n="authSubCreate">
-          所有内容使用 WebCrypto (PBKDF2 + AES-256-GCM) 在您的浏览器本地加密，不上传任何服务器，不发起任何网络请求。
-        </p>
-
-        <div class="alert alert-warn" role="note" data-i18n="masterPwdNotice">
-          重要提示：主密码不会以任何形式存储。一旦忘记主密码，本地加密档案无法恢复。请牢记密码并定期导出加密备份。
-        </div>
+        <p class="muted" id="auth-subtitle" data-i18n="authSubCreate"></p>
+        <div class="alert alert-ok" role="note" data-i18n="caregiverNotice"></div>
+        <div class="alert alert-warn" role="note" data-i18n="masterPwdNotice"></div>
 
         <form id="auth-form">
           <div class="field">
@@ -58,7 +55,7 @@
           <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:0.75rem;">
             <button type="submit" class="btn-primary" id="auth-submit-btn" data-i18n="createVaultBtn">创建加密档案</button>
             <button type="button" id="btn-import-from-auth" data-i18n="importBackupBtn">从加密备份恢复</button>
-            <button type="button" class="btn-danger hidden" id="btn-wipe-from-auth" data-i18n="wipeDataBtn">忘记密码：删除全部本地数据</button>
+            <button type="button" class="btn-danger hidden" id="btn-wipe-from-auth" data-i18n="wipeDataBtn">忘记密码：删除全部本地数据（含语音）</button>
           </div>
         </form>
         <input type="file" id="auth-import-file" accept=".json" class="hidden" />
@@ -66,6 +63,12 @@
     </section>
 
     <section id="view-app" class="hidden">
+      <div id="senior-mode-banner" class="senior-banner hidden no-print" role="region" aria-label="Senior Mode Notice">
+        <span data-i18n="seniorBanner"></span>
+        <div style="margin-top:0.6rem;">
+          <button type="button" class="btn-sm" id="btn-exit-senior" data-i18n="exitSeniorBtn"></button>
+        </div>
+      </div>
       <nav class="nav-tabs no-print" role="tablist" aria-label="功能模块" id="main-tabs"></nav>
       <div id="panel-container"></div>
     </section>

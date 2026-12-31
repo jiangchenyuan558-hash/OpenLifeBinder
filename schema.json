@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.org/schemas/family-care-handbook.v1.json",
-  "title": "Family Emergency & Care Handbook",
-  "description": "明文数据结构定义（落盘 IndexedDB、备份导出与只读分享前必须经 AES-256-GCM 加密）。严禁存放明文密码或完整高敏证件号。",
+  "$id": "https://example.org/schemas/openlifebinder.v1.json",
+  "title": "OpenLifeBinder Family Emergency & Care Handbook",
+  "description": "明文数据结构定义（落盘 IndexedDB、备份导出与只读分享前必须经 AES-256-GCM 加密）。严禁存放明文密码或完整高敏证件号；音频密文单独存于 IndexedDB voice_blobs 表。",
   "type": "object",
   "required": [
     "version",
@@ -153,8 +153,7 @@
             "type": "string"
           },
           "numberHint": {
-            "type": "string",
-            "description": "仅存后四位或提示，不存完整保单/证件号"
+            "type": "string"
           },
           "location": {
             "type": "string"
@@ -183,8 +182,7 @@
             "type": "string"
           },
           "numberHint": {
-            "type": "string",
-            "description": "仅存后四位或提示，不存完整证件号"
+            "type": "string"
           },
           "location": {
             "type": "string"
@@ -327,6 +325,48 @@
           "showInReadonly": {
             "type": "boolean",
             "default": true
+          }
+        }
+      }
+    },
+    "voiceMeta": {
+      "type": "array",
+      "description": "本地加密语音索引元数据（实际音频 Blob 以 AES-256-GCM 密文存于 IndexedDB voice_blobs，不上传、不转写）。",
+      "items": {
+        "type": "object",
+        "required": [
+          "slot",
+          "mimeType",
+          "durationSec",
+          "sizeBytes",
+          "recordedAt"
+        ],
+        "properties": {
+          "slot": {
+            "type": "string",
+            "enum": [
+              "emergencyNote",
+              "medicationGuide",
+              "itemLocations",
+              "messageToFamily",
+              "petsAndChildren"
+            ]
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "durationSec": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }
