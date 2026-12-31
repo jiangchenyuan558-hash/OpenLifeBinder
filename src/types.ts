@@ -5,12 +5,30 @@ export type TabId =
   | 'emergency'
   | 'contacts'
   | 'meds'
+  | 'voice'
   | 'docs'
   | 'accounts'
   | 'care'
   | 'letters'
   | 'print'
   | 'settings';
+
+export type VoiceSlotId =
+  | 'emergencyNote'
+  | 'medicationGuide'
+  | 'itemLocations'
+  | 'messageToFamily'
+  | 'petsAndChildren';
+
+export const VOICE_SLOTS: readonly VoiceSlotId[] = [
+  'emergencyNote',
+  'medicationGuide',
+  'itemLocations',
+  'messageToFamily',
+  'petsAndChildren',
+] as const;
+
+export const MAX_VOICE_SECONDS = 60;
 
 export interface AllergyItem {
   name: string;
@@ -80,6 +98,23 @@ export interface LetterItem {
   showInReadonly: boolean;
 }
 
+export interface VoiceMetaItem {
+  slot: VoiceSlotId;
+  mimeType: string;
+  durationSec: number;
+  sizeBytes: number;
+  recordedAt: string;
+}
+
+export interface EncryptedVoiceRecord extends VoiceMetaItem {
+  iv: string;
+  ciphertext: Uint8Array;
+}
+
+export interface EmbeddedVoiceExport extends VoiceMetaItem {
+  audioBase64: string;
+}
+
 export interface HandbookData {
   version: 1;
   profile: {
@@ -101,6 +136,7 @@ export interface HandbookData {
     children: ChildItem[];
   };
   letters: LetterItem[];
+  voiceMeta: VoiceMetaItem[];
   meta: {
     createdAt: string;
     updatedAt: string;
@@ -108,8 +144,12 @@ export interface HandbookData {
   };
 }
 
+export interface BackupHandbookData extends HandbookData {
+  embeddedVoices?: EmbeddedVoiceExport[];
+}
+
 export interface EncryptedEnvelope {
-  format: 'family-care-handbook-encrypted';
+  format: 'openlifebinder-encrypted' | 'family-care-handbook-encrypted';
   version: 1;
   kdf: 'PBKDF2-SHA256';
   iterations: number;
@@ -123,17 +163,19 @@ export interface EncryptedEnvelope {
 export interface ReadOnlyPayload {
   version: 1;
   readonly: true;
+  minimalSeniorView: boolean;
   exportedAt: string;
   expiryReminder: string;
-  profile?: {
+  profile: {
     name: string;
     birthDate: string;
     bloodType: string;
     keyReminder: string;
   };
-  emergencyContacts?: EmergencyContactItem[];
-  allergies?: AllergyItem[];
-  medications?: MedicationItem[];
+  emergencyContacts: EmergencyContactItem[];
+  allergies: AllergyItem[];
+  medications: MedicationItem[];
+  voiceNotes?: EmbeddedVoiceExport[];
   ids?: IdDocumentItem[];
   insurance?: InsuranceItem[];
   care?: HandbookData['care'];
@@ -164,6 +206,7 @@ export function createEmptyHandbook(lang: SupportedLang = 'zh-CN'): HandbookData
       children: [],
     },
     letters: [],
+    voiceMeta: [],
     meta: {
       createdAt: now,
       updatedAt: now,
@@ -174,7 +217,7 @@ export function createEmptyHandbook(lang: SupportedLang = 'zh-CN'): HandbookData
 
 export function normalizeHandbookData(raw: Partial<HandbookData> | null | undefined, lang: SupportedLang): HandbookData {
   const base = createEmptyHandbook(lang);
-  const d: HandbookData = {
+  return {
     ...base,
     ...(raw || {}),
     version: 1,
@@ -195,12 +238,12 @@ export function normalizeHandbookData(raw: Partial<HandbookData> | null | undefi
       children: Array.isArray(raw?.care?.children) ? raw.care.children : [],
     },
     letters: Array.isArray(raw?.letters) ? raw.letters : [],
+    voiceMeta: Array.isArray(raw?.voiceMeta) ? raw.voiceMeta : [],
     meta: {
       ...base.meta,
       ...((raw && raw.meta) || {}),
     },
   };
-  return d;
 }
 
 export function isEmergencyCardComplete(d: HandbookData | null): boolean {

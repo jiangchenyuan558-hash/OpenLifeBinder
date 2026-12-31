@@ -1,30 +1,54 @@
 import {
+  VOICE_SLOTS,
   createEmptyHandbook,
   isEmergencyCardComplete,
   normalizeHandbookData,
   sortedContacts,
+  type BackupHandbookData,
+  type EmbeddedVoiceExport,
   type EncryptedEnvelope,
   type HandbookData,
   type PrintMode,
   type ReadOnlyPayload,
   type SupportedLang,
   type TabId,
+  type VoiceMetaItem,
+  type VoiceSlotId,
 } from './types';
 import {
   PBKDF2_ITERATIONS,
+  base64ToBytes,
+  bytesToBase64,
+  decryptBinaryWithKey,
   decryptPayloadWithPassword,
   deriveAesKey,
+  encryptBinaryWithKey,
   encryptPayload,
   generateSalt,
 } from './crypto/vaultCrypto';
-import { PREF_KEY, idbGetVault, idbPutVault, wipeAllLocalData } from './storage/vaultDb';
+import {
+  PREF_KEY,
+  idbDeleteVoice,
+  idbGetAllVoices,
+  idbGetVault,
+  idbGetVoice,
+  idbPutVault,
+  idbPutVoice,
+  wipeAllLocalData,
+} from './storage/vaultDb';
+import {
+  beginLocalVoiceCapture,
+  isVoiceRecordingSupported,
+  type ActiveRecordingHandle,
+} from './voice/recorder';
 import { translate } from './i18n/messages';
 import { buildPrintCardHTML } from './print/cards';
 import { buildReadOnlyStandaloneHtml } from './export/readonlyHtml';
-import { downloadTextFile, esc } from './utils';
+import { downloadTextFile, esc, formatBytes, formatDuration } from './utils';
 
 interface AppState {
   lang: SupportedLang;
+  seniorMode: boolean;
   largeText: boolean;
   highContrast: boolean;
   reducedMotion: boolean;
@@ -34,14 +58,23 @@ interface AppState {
   saltBytes: Uint8Array | null;
   iterations: number;
   data: HandbookData | null;
+  voiceIndex: Partial<Record<VoiceSlotId, VoiceMetaItem>>;
+  voiceAudioUrls: Partial<Record<VoiceSlotId, string>>;
+  recordingSlot: VoiceSlotId | null;
+  recordingHandle: ActiveRecordingHandle | null;
+  recordingElapsedSec: number;
   activeTab: TabId;
   printMode: PrintMode;
   printIncludeAccounts: boolean;
+  printIncludeVoiceNotice: boolean;
   printReadonlyHint: string;
+  roMinimalMode: boolean;
+  roIncludeVoice: boolean;
 }
 
 const state: AppState = {
   lang: 'zh-CN',
+  seniorMode: false,
   largeText: false,
   highContrast: false,
   reducedMotion: false,
@@ -51,10 +84,18 @@ const state: AppState = {
   saltBytes: null,
   iterations: PBKDF2_ITERATIONS,
   data: null,
+  voiceIndex: {},
+  voiceAudioUrls: {},
+  recordingSlot: null,
+  recordingHandle: null,
+  recordingElapsedSec: 0,
   activeTab: 'dashboard',
   printMode: 'wallet',
   printIncludeAccounts: false,
+  printIncludeVoiceNotice: true,
   printReadonlyHint: '',
+  roMinimalMode: true,
+  roIncludeVoice: false,
 };
 
 let toastTimer: number | undefined;
@@ -69,7 +110,52 @@ function showToast(msg: string): void {
   el.textContent = msg;
   el.classList.remove('hidden');
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => el.classList.add('hidden'), 3200);
+  toastTimer = window.setTimeout(() => el.classList.add('hidden'), 3600);
+}
+
+function revokeAllVoiceUrls(): void {
+  (Object.keys(state.voiceAudioUrls) as VoiceSlotId[]).forEach((slot) => {
+    const url = state.voiceAudioUrls[slot];
+    if (url) URL.revokeObjectURL(url);
+  });
+  state.voiceAudioUrls = {};
+}
+
+function stopActiveRecording(discard = false): void {
+  if (state.recordingHandle) {
+    state.recordingHandle.stop(discard);
+    if (discard) {
+      state.recordingHandle = null;
+      state.recordingSlot = null;
+      state.recordingElapsedSec = 0;
+    }
+  }
+}
+
+function voiceCount(): number {
+  return Object.keys(state.voiceIndex).length;
+}
+
+function totalVoiceSizeBytes(): number {
+  return Object.values(state.voiceIndex).reduce((acc, v) => acc + (v ? v.sizeBytes : 0), 0);
+}
+
+async function refreshVoiceIndex(): Promise<void> {
+  const all = await idbGetAllVoices();
+  const map: Partial<Record<VoiceSlotId, VoiceMetaItem>> = {};
+  all.forEach((v) => {
+    map[v.slot] = {
+      slot: v.slot,
+      mimeType: v.mimeType,
+      durationSec: v.durationSec,
+      sizeBytes: v.sizeBytes,
+      recordedAt: v.recordedAt,
+    };
+  });
+  state.voiceIndex = map;
+  if (state.data) {
+    state.data.voiceMeta = Object.values(map).filter((x): x is VoiceMetaItem => Boolean(x));
+  }
 }
 
 function loadPrefs(): void {
@@ -78,6 +164,7 @@ function loadPrefs(): void {
     if (raw) {
       const p = JSON.parse(raw) as Partial<AppState>;
       if (p.lang === 'en' || p.lang === 'zh-CN') state.lang = p.lang;
+      state.seniorMode = Boolean(p.seniorMode);
       state.largeText = Boolean(p.largeText);
       state.highContrast = Boolean(p.highContrast);
       state.reducedMotion = Boolean(p.reducedMotion);
@@ -94,6 +181,7 @@ function savePrefs(): void {
       PREF_KEY,
       JSON.stringify({
         lang: state.lang,
+        seniorMode: state.seniorMode,
         largeText: state.largeText,
         highContrast: state.highContrast,
         reducedMotion: state.reducedMotion,
@@ -106,14 +194,22 @@ function savePrefs(): void {
 
 function applyA11y(): void {
   document.documentElement.lang = state.lang;
-  document.documentElement.dataset.largeText = String(state.largeText);
+  document.documentElement.dataset.seniorMode = String(state.seniorMode);
+  document.documentElement.dataset.largeText = String(state.largeText || state.seniorMode);
   document.documentElement.dataset.highContrast = String(state.highContrast);
-  document.documentElement.dataset.reducedMotion = String(state.reducedMotion);
+  document.documentElement.dataset.reducedMotion = String(state.reducedMotion || state.seniorMode);
 
+  const smBtn = document.getElementById('btn-senior-mode');
   const ltBtn = document.getElementById('btn-large-text');
   const hcBtn = document.getElementById('btn-high-contrast');
-  if (ltBtn) ltBtn.setAttribute('aria-pressed', String(state.largeText));
+  if (smBtn) {
+    smBtn.setAttribute('aria-pressed', String(state.seniorMode));
+    smBtn.className = state.seniorMode ? 'btn-sm btn-primary' : 'btn-sm';
+  }
+  if (ltBtn) ltBtn.setAttribute('aria-pressed', String(state.largeText || state.seniorMode));
   if (hcBtn) hcBtn.setAttribute('aria-pressed', String(state.highContrast));
+
+  document.getElementById('senior-mode-banner')?.classList.toggle('hidden', !state.seniorMode);
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const k = el.getAttribute('data-i18n');
@@ -125,12 +221,15 @@ async function persistCurrentData(): Promise<void> {
   if (!state.unlocked || !state.cryptoKey || !state.saltBytes || !state.data) return;
   state.data.meta.updatedAt = new Date().toISOString();
   state.data.meta.language = state.lang;
+  state.data.voiceMeta = Object.values(state.voiceIndex).filter((x): x is VoiceMetaItem => Boolean(x));
   const encrypted = await encryptPayload(state.data, state.cryptoKey, state.saltBytes, state.iterations);
   await idbPutVault(encrypted);
   showToast(t('savedOk'));
 }
 
 function renderAuthView(): void {
+  stopActiveRecording(true);
+  revokeAllVoiceUrls();
   document.getElementById('view-auth')?.classList.remove('hidden');
   document.getElementById('view-app')?.classList.add('hidden');
   document.getElementById('btn-lock')?.classList.add('hidden');
@@ -200,6 +299,7 @@ async function handleAuthSubmit(e: SubmitEvent): Promise<void> {
       state.saltBytes = salt;
       state.iterations = PBKDF2_ITERATIONS;
       state.data = fresh;
+      await refreshVoiceIndex();
       state.activeTab = 'emergency';
       renderAppView();
       showToast(t('savedOk'));
@@ -211,6 +311,7 @@ async function handleAuthSubmit(e: SubmitEvent): Promise<void> {
       state.saltBytes = res.saltBytes;
       state.iterations = res.iterations;
       state.data = normalizeHandbookData(res.data, state.lang);
+      await refreshVoiceIndex();
       state.activeTab = 'dashboard';
       renderAppView();
     }
@@ -224,17 +325,18 @@ async function handleAuthSubmit(e: SubmitEvent): Promise<void> {
   }
 }
 
-const TABS: Array<{ id: TabId; labelKey: string }> = [
-  { id: 'dashboard', labelKey: 'tabDashboard' },
-  { id: 'emergency', labelKey: 'tabEmergency' },
-  { id: 'contacts', labelKey: 'tabContacts' },
-  { id: 'meds', labelKey: 'tabMeds' },
-  { id: 'docs', labelKey: 'tabDocs' },
-  { id: 'accounts', labelKey: 'tabAccounts' },
-  { id: 'care', labelKey: 'tabCare' },
-  { id: 'letters', labelKey: 'tabLetters' },
-  { id: 'print', labelKey: 'tabPrintShare' },
-  { id: 'settings', labelKey: 'tabSettings' },
+const ALL_TABS: Array<{ id: TabId; labelKey: string; seniorVisible: boolean }> = [
+  { id: 'dashboard', labelKey: 'tabDashboard', seniorVisible: true },
+  { id: 'emergency', labelKey: 'tabEmergency', seniorVisible: true },
+  { id: 'contacts', labelKey: 'tabContacts', seniorVisible: true },
+  { id: 'meds', labelKey: 'tabMeds', seniorVisible: true },
+  { id: 'voice', labelKey: 'tabVoice', seniorVisible: true },
+  { id: 'docs', labelKey: 'tabDocs', seniorVisible: false },
+  { id: 'accounts', labelKey: 'tabAccounts', seniorVisible: false },
+  { id: 'care', labelKey: 'tabCare', seniorVisible: false },
+  { id: 'letters', labelKey: 'tabLetters', seniorVisible: false },
+  { id: 'print', labelKey: 'tabPrintShare', seniorVisible: true },
+  { id: 'settings', labelKey: 'tabSettings', seniorVisible: true },
 ];
 
 function renderAppView(): void {
@@ -242,15 +344,22 @@ function renderAppView(): void {
   document.getElementById('view-app')?.classList.remove('hidden');
   document.getElementById('btn-lock')?.classList.remove('hidden');
 
+  const tabs = state.seniorMode ? ALL_TABS.filter((x) => x.seniorVisible) : ALL_TABS;
+  if (!tabs.some((x) => x.id === state.activeTab)) {
+    state.activeTab = 'dashboard';
+  }
+
   const tabNav = document.getElementById('main-tabs')!;
-  tabNav.innerHTML = TABS.map(
-    (tab) => `
+  tabNav.innerHTML = tabs
+    .map(
+      (tab) => `
       <button type="button" role="tab" class="nav-tab" data-tab="${tab.id}"
         aria-selected="${state.activeTab === tab.id ? 'true' : 'false'}">
         ${esc(t(tab.labelKey))}
       </button>
     `
-  ).join('');
+    )
+    .join('');
 
   tabNav.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -265,6 +374,7 @@ function renderAppView(): void {
     case 'emergency': renderEmergencyPanel(container); break;
     case 'contacts': renderContactsPanel(container); break;
     case 'meds': renderMedsPanel(container); break;
+    case 'voice': renderVoicePanel(container); break;
     case 'docs': renderDocsPanel(container); break;
     case 'accounts': renderAccountsPanel(container); break;
     case 'care': renderCarePanel(container); break;
@@ -278,17 +388,19 @@ function renderDashboard(el: HTMLElement): void {
   const d = state.data!;
   const complete = isEmergencyCardComplete(d);
   const updated = d.meta.updatedAt ? new Date(d.meta.updatedAt).toLocaleString() : '-';
-  const cards: Array<{ tab: TabId; title: string; meta: string }> = [
-    { tab: 'emergency', title: t('tabEmergency'), meta: d.profile.name || '—' },
-    { tab: 'contacts', title: t('tabContacts'), meta: `${d.profile.emergencyContacts.length}` },
-    { tab: 'meds', title: t('tabMeds'), meta: `${d.profile.allergies.length} / ${d.profile.medications.length}` },
-    { tab: 'docs', title: t('tabDocs'), meta: `${d.ids.length} / ${d.insurance.length}` },
-    { tab: 'accounts', title: t('tabAccounts'), meta: `${d.accounts.length}` },
-    { tab: 'care', title: t('tabCare'), meta: `${d.care.pets.length} / ${d.care.children.length}` },
-    { tab: 'letters', title: t('tabLetters'), meta: `${d.letters.length}` },
-    { tab: 'print', title: t('tabPrintShare'), meta: '3 Cards + HTML' },
-    { tab: 'settings', title: t('tabSettings'), meta: 'AES-256-GCM' },
+  const allCards: Array<{ tab: TabId; title: string; meta: string; seniorVisible: boolean }> = [
+    { tab: 'emergency', title: t('tabEmergency'), meta: d.profile.name || '—', seniorVisible: true },
+    { tab: 'contacts', title: t('tabContacts'), meta: `${d.profile.emergencyContacts.length}`, seniorVisible: true },
+    { tab: 'meds', title: t('tabMeds'), meta: `${d.profile.allergies.length} / ${d.profile.medications.length}`, seniorVisible: true },
+    { tab: 'voice', title: t('tabVoice'), meta: `${voiceCount()} / ${VOICE_SLOTS.length}`, seniorVisible: true },
+    { tab: 'docs', title: t('tabDocs'), meta: `${d.ids.length} / ${d.insurance.length}`, seniorVisible: false },
+    { tab: 'accounts', title: t('tabAccounts'), meta: `${d.accounts.length}`, seniorVisible: false },
+    { tab: 'care', title: t('tabCare'), meta: `${d.care.pets.length} / ${d.care.children.length}`, seniorVisible: false },
+    { tab: 'letters', title: t('tabLetters'), meta: `${d.letters.length}`, seniorVisible: false },
+    { tab: 'print', title: t('tabPrintShare'), meta: '3 Cards + HTML', seniorVisible: true },
+    { tab: 'settings', title: t('tabSettings'), meta: state.seniorMode ? '👴' : 'AES-256-GCM', seniorVisible: true },
   ];
+  const cards = state.seniorMode ? allCards.filter((c) => c.seniorVisible) : allCards;
 
   el.innerHTML = `
     <div class="card">
@@ -358,9 +470,10 @@ function renderEmergencyPanel(el: HTMLElement): void {
         <input id="p-show-print" type="checkbox" ${p.showOnPrint !== false ? 'checked' : ''} />
         <span>${esc(t('showOnPrint'))}</span>
       </label>
-      <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1rem;">
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1rem;">
         <button type="button" id="jump-contacts">${esc(t('tabContacts'))} (${p.emergencyContacts.length})</button>
         <button type="button" id="jump-meds">${esc(t('tabMeds'))} (${p.allergies.length + p.medications.length})</button>
+        <button type="button" id="jump-voice">${esc(t('tabVoice'))} (${voiceCount()})</button>
         <button type="button" class="btn-accent" id="jump-print">${esc(t('tabPrintShare'))}</button>
       </div>
     </div>
@@ -376,21 +489,10 @@ function renderEmergencyPanel(el: HTMLElement): void {
   };
 
   document.getElementById('save-emergency')?.addEventListener('click', () => void saveFn());
-  document.getElementById('jump-contacts')?.addEventListener('click', async () => {
-    await saveFn();
-    state.activeTab = 'contacts';
-    renderAppView();
-  });
-  document.getElementById('jump-meds')?.addEventListener('click', async () => {
-    await saveFn();
-    state.activeTab = 'meds';
-    renderAppView();
-  });
-  document.getElementById('jump-print')?.addEventListener('click', async () => {
-    await saveFn();
-    state.activeTab = 'print';
-    renderAppView();
-  });
+  document.getElementById('jump-contacts')?.addEventListener('click', async () => { await saveFn(); state.activeTab = 'contacts'; renderAppView(); });
+  document.getElementById('jump-meds')?.addEventListener('click', async () => { await saveFn(); state.activeTab = 'meds'; renderAppView(); });
+  document.getElementById('jump-voice')?.addEventListener('click', async () => { await saveFn(); state.activeTab = 'voice'; renderAppView(); });
+  document.getElementById('jump-print')?.addEventListener('click', async () => { await saveFn(); state.activeTab = 'print'; renderAppView(); });
 }
 
 interface ListFieldDef {
@@ -416,7 +518,7 @@ function renderListEditor<T extends Record<string, unknown>>(
     <div class="card">
       <div class="card-header">
         <h2>${esc(title)}</h2>
-        <div style="display:flex; gap:0.5rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
           <button type="button" id="list-add-btn">+ ${esc(t('addBtn'))}</button>
           <button type="button" class="btn-primary" id="list-save-btn">${esc(t('saveBtn'))}</button>
         </div>
@@ -505,13 +607,7 @@ function renderContactsPanel(el: HTMLElement): void {
       { key: 'priority', label: t('priority'), type: 'number' },
       { key: 'note', label: t('note') },
     ],
-    onAdd: () => ({
-      name: '',
-      relation: '',
-      phone: '',
-      priority: state.data!.profile.emergencyContacts.length + 1,
-      note: '',
-    }),
+    onAdd: () => ({ name: '', relation: '', phone: '', priority: state.data!.profile.emergencyContacts.length + 1, note: '' }),
     onSave: async (list, persist) => {
       state.data!.profile.emergencyContacts = list as unknown as HandbookData['profile']['emergencyContacts'];
       if (persist) await persistCurrentData();
@@ -553,6 +649,171 @@ function renderMedsPanel(el: HTMLElement): void {
       if (persist) await persistCurrentData();
       renderMedsPanel(el);
     },
+  });
+}
+
+async function startVoiceRecording(slot: VoiceSlotId, panelEl: HTMLElement): Promise<void> {
+  if (state.recordingHandle) {
+    stopActiveRecording(false);
+    return;
+  }
+  if (!isVoiceRecordingSupported()) {
+    showToast(t('voiceUnsupported'));
+    return;
+  }
+  try {
+    state.recordingSlot = slot;
+    state.recordingElapsedSec = 0;
+    state.recordingHandle = await beginLocalVoiceCapture({
+      onTick: (elapsed) => {
+        state.recordingElapsedSec = elapsed;
+        const timerEl = document.getElementById(`rec-timer-${slot}`);
+        if (timerEl) timerEl.textContent = `${formatDuration(elapsed)} / 1:00`;
+      },
+      onComplete: async ({ blob, mimeType, durationSec }) => {
+        state.recordingHandle = null;
+        state.recordingSlot = null;
+        state.recordingElapsedSec = 0;
+        if (!state.unlocked || !state.cryptoKey) return;
+        const rawBuf = await blob.arrayBuffer();
+        const enc = await encryptBinaryWithKey(rawBuf, state.cryptoKey);
+        await idbPutVoice({
+          slot,
+          mimeType,
+          durationSec,
+          sizeBytes: rawBuf.byteLength,
+          recordedAt: new Date().toISOString(),
+          iv: enc.iv,
+          ciphertext: enc.ciphertext,
+        });
+        if (state.voiceAudioUrls[slot]) {
+          URL.revokeObjectURL(state.voiceAudioUrls[slot]!);
+          delete state.voiceAudioUrls[slot];
+        }
+        await refreshVoiceIndex();
+        await persistCurrentData();
+        showToast(t('voiceSavedToast'));
+        if (state.activeTab === 'voice') renderVoicePanel(panelEl);
+      },
+      onCancel: () => {
+        state.recordingHandle = null;
+        state.recordingSlot = null;
+        state.recordingElapsedSec = 0;
+        if (state.activeTab === 'voice') renderVoicePanel(panelEl);
+      },
+    });
+    renderVoicePanel(panelEl);
+  } catch {
+    state.recordingSlot = null;
+    state.recordingHandle = null;
+    showToast(t('voiceMicDenied'));
+  }
+}
+
+async function playDecryptedVoice(slot: VoiceSlotId, panelEl: HTMLElement): Promise<void> {
+  try {
+    const rec = await idbGetVoice(slot);
+    if (!rec || !state.cryptoKey) return;
+    const plainBuf = await decryptBinaryWithKey(rec, state.cryptoKey);
+    if (state.voiceAudioUrls[slot]) {
+      URL.revokeObjectURL(state.voiceAudioUrls[slot]!);
+    }
+    const blob = new Blob([plainBuf], { type: rec.mimeType || 'audio/webm' });
+    const url = URL.createObjectURL(blob);
+    state.voiceAudioUrls[slot] = url;
+
+    const audioSlot = panelEl.querySelector(`#audio-wrap-${slot}`);
+    if (audioSlot) {
+      audioSlot.innerHTML = '';
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.autoplay = true;
+      audio.className = 'voice-audio';
+      audio.src = url;
+      audioSlot.appendChild(audio);
+    }
+  } catch {
+    showToast(t('wrongPassword'));
+  }
+}
+
+async function deleteVoiceSlot(slot: VoiceSlotId, panelEl: HTMLElement): Promise<void> {
+  if (!window.confirm(t('voiceDeleteConfirm'))) return;
+  if (state.voiceAudioUrls[slot]) {
+    URL.revokeObjectURL(state.voiceAudioUrls[slot]!);
+    delete state.voiceAudioUrls[slot];
+  }
+  await idbDeleteVoice(slot);
+  await refreshVoiceIndex();
+  await persistCurrentData();
+  showToast(t('voiceDeletedToast'));
+  renderVoicePanel(panelEl);
+}
+
+function renderVoicePanel(el: HTMLElement): void {
+  const supported = isVoiceRecordingSupported();
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>${esc(t('voiceTitle'))}</h2>
+        <span class="badge badge-ok">${voiceCount()} / ${VOICE_SLOTS.length} (${esc(formatBytes(totalVoiceSizeBytes()))})</span>
+      </div>
+      <div class="alert alert-warn">${esc(t('voicePrivacyWarn'))}</div>
+      ${!supported ? `<div class="alert alert-danger">${esc(t('voiceUnsupported'))}</div>` : ''}
+      <div>
+        ${VOICE_SLOTS.map((slot) => {
+          const meta = state.voiceIndex[slot];
+          const isRecThis = state.recordingSlot === slot;
+          const isRecOther = state.recordingSlot !== null && state.recordingSlot !== slot;
+          return `
+            <div class="voice-slot-card">
+              <div class="item-box-head">
+                <div>
+                  <strong style="font-size:1.08em;">${esc(t(`voiceSlot_${slot}`))}</strong>
+                  <div class="muted">${esc(t(`voiceSlotDesc_${slot}`))}</div>
+                </div>
+                ${
+                  isRecThis
+                    ? `<span class="badge badge-rec">● ${esc(t('voiceRecordingNow'))} <span id="rec-timer-${slot}">${formatDuration(state.recordingElapsedSec)} / 1:00</span></span>`
+                    : meta
+                      ? `<span class="badge badge-ok">${esc(t('voiceRecorded'))} · ${formatDuration(meta.durationSec)} · ${esc(formatBytes(meta.sizeBytes))}</span>`
+                      : `<span class="badge badge-warn">${esc(t('voiceEmpty'))}</span>`
+                }
+              </div>
+              <div class="voice-controls">
+                ${
+                  isRecThis
+                    ? `<button type="button" class="btn-danger" data-vstop="${slot}">${esc(t('voiceStopRec'))}</button>`
+                    : `<button type="button" class="btn-primary" data-vrec="${slot}" ${!supported || isRecOther ? 'disabled' : ''}>${esc(meta ? t('voiceReRec') : t('voiceStartRec'))}</button>`
+                }
+                ${
+                  meta && !isRecThis
+                    ? `
+                  <button type="button" class="btn-accent" data-vplay="${slot}">${esc(t('voicePlay'))} (${formatDuration(meta.durationSec)})</button>
+                  <button type="button" class="btn-danger" data-vdel="${slot}">${esc(t('voiceDelete'))}</button>
+                `
+                    : ''
+                }
+              </div>
+              <div id="audio-wrap-${slot}"></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  el.querySelectorAll<HTMLButtonElement>('[data-vrec]').forEach((btn) => {
+    btn.addEventListener('click', () => void startVoiceRecording(btn.dataset.vrec as VoiceSlotId, el));
+  });
+  el.querySelectorAll<HTMLButtonElement>('[data-vstop]').forEach((btn) => {
+    btn.addEventListener('click', () => stopActiveRecording(false));
+  });
+  el.querySelectorAll<HTMLButtonElement>('[data-vplay]').forEach((btn) => {
+    btn.addEventListener('click', () => void playDecryptedVoice(btn.dataset.vplay as VoiceSlotId, el));
+  });
+  el.querySelectorAll<HTMLButtonElement>('[data-vdel]').forEach((btn) => {
+    btn.addEventListener('click', () => void deleteVoiceSlot(btn.dataset.vdel as VoiceSlotId, el));
   });
 }
 
@@ -607,14 +868,7 @@ function renderAccountsPanel(el: HTMLElement): void {
       { key: 'familyHandle', label: t('familyHandle'), type: 'checkbox' },
       { key: 'note', label: t('note') },
     ],
-    onAdd: () => ({
-      service: '',
-      usernameHint: '',
-      whereToFind: '',
-      recoveryHint: '',
-      familyHandle: true,
-      note: '',
-    }),
+    onAdd: () => ({ service: '', usernameHint: '', whereToFind: '', recoveryHint: '', familyHandle: true, note: '' }),
     onSave: async (list, persist) => {
       state.data!.accounts = list as unknown as HandbookData['accounts'];
       if (persist) await persistCurrentData();
@@ -707,12 +961,36 @@ function renderLettersPanel(el: HTMLElement): void {
   });
 }
 
+async function collectDecryptedVoicesForExport(): Promise<EmbeddedVoiceExport[]> {
+  if (!state.cryptoKey) return [];
+  const records = await idbGetAllVoices();
+  const out: EmbeddedVoiceExport[] = [];
+  for (const rec of records) {
+    const plainBuf = await decryptBinaryWithKey(rec, state.cryptoKey);
+    out.push({
+      slot: rec.slot,
+      mimeType: rec.mimeType,
+      durationSec: rec.durationSec,
+      sizeBytes: rec.sizeBytes,
+      recordedAt: rec.recordedAt,
+      audioBase64: bytesToBase64(new Uint8Array(plainBuf)),
+    });
+  }
+  out.sort((a, b) => VOICE_SLOTS.indexOf(a.slot) - VOICE_SLOTS.indexOf(b.slot));
+  return out;
+}
+
 function renderPrintSharePanel(el: HTMLElement): void {
+  const vCount = voiceCount();
+  const vBytes = totalVoiceSizeBytes();
+  const estBase64Bytes = Math.round(vBytes * 1.38);
+
   const renderCard = (): string =>
     buildPrintCardHTML(state.data!, {
       mode: state.printMode,
       lang: state.lang,
       includeAccounts: state.printIncludeAccounts,
+      includeVoiceNotice: state.printIncludeVoiceNotice,
       readonlyHint: state.printReadonlyHint,
     });
 
@@ -723,19 +1001,29 @@ function renderPrintSharePanel(el: HTMLElement): void {
         <button type="button" class="btn-primary" id="btn-print-now">🖨️ ${esc(t('printNowBtn'))}</button>
       </div>
       <div class="no-print">
-        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+        <div style="display:flex; flex-wrap:wrap; gap:0.55rem; margin-bottom:0.85rem;">
           <button type="button" class="${state.printMode === 'wallet' ? 'btn-primary' : ''}" data-pmode="wallet">${esc(t('printWallet'))}</button>
           <button type="button" class="${state.printMode === 'fridge' ? 'btn-primary' : ''}" data-pmode="fridge">${esc(t('printFridge'))}</button>
           <button type="button" class="${state.printMode === 'emergency' ? 'btn-primary' : ''}" data-pmode="emergency">${esc(t('printEmergency'))}</button>
         </div>
-        <div class="field">
-          <label for="print-ro-hint">${esc(t('readonlyHintLabel'))}</label>
-          <input id="print-ro-hint" type="text" placeholder="${esc(t('readonlyHintPlaceholder'))}" value="${esc(state.printReadonlyHint)}" />
-        </div>
         <label class="checkbox-row">
-          <input id="print-inc-acc" type="checkbox" ${state.printIncludeAccounts ? 'checked' : ''} />
-          <span>${esc(t('includeAccountsPrint'))}</span>
+          <input id="print-inc-voice-note" type="checkbox" ${state.printIncludeVoiceNotice ? 'checked' : ''} />
+          <span>${esc(t('includeVoiceNoticePrint'))}</span>
         </label>
+        ${
+          !state.seniorMode
+            ? `
+          <div class="field">
+            <label for="print-ro-hint">${esc(t('readonlyHintLabel'))}</label>
+            <input id="print-ro-hint" type="text" placeholder="${esc(t('readonlyHintPlaceholder'))}" value="${esc(state.printReadonlyHint)}" />
+          </div>
+          <label class="checkbox-row">
+            <input id="print-inc-acc" type="checkbox" ${state.printIncludeAccounts ? 'checked' : ''} />
+            <span>${esc(t('includeAccountsPrint'))}</span>
+          </label>
+        `
+            : ''
+        }
       </div>
       <div class="print-preview-wrap" id="print-sheet-root">${renderCard()}</div>
     </div>
@@ -753,30 +1041,55 @@ function renderPrintSharePanel(el: HTMLElement): void {
           <input id="ro-expiry" type="date" />
         </div>
       </div>
-      <p style="font-weight:600; margin-bottom:0.35rem;">${esc(t('readonlySections'))}</p>
-      <div class="grid-3">
-        <label class="checkbox-row"><input type="checkbox" id="ro-sec-profile" checked /><span>${esc(t('tabEmergency'))}</span></label>
-        <label class="checkbox-row"><input type="checkbox" id="ro-sec-contacts" checked /><span>${esc(t('tabContacts'))}</span></label>
-        <label class="checkbox-row"><input type="checkbox" id="ro-sec-meds" checked /><span>${esc(t('tabMeds'))}</span></label>
-        <label class="checkbox-row"><input type="checkbox" id="ro-sec-docs" checked /><span>${esc(t('tabDocs'))}</span></label>
-        <label class="checkbox-row"><input type="checkbox" id="ro-sec-care" checked /><span>${esc(t('tabCare'))}</span></label>
-        <label class="checkbox-row"><input type="checkbox" id="ro-sec-letters" checked /><span>${esc(t('tabLetters'))}</span></label>
-        <label class="checkbox-row"><input type="checkbox" id="ro-sec-accounts" /><span>${esc(t('tabAccounts'))}</span></label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="ro-minimal-mode" ${state.roMinimalMode ? 'checked' : ''} />
+        <span><strong>${esc(t('readonlyMinimalMode'))}</strong></span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="ro-include-voice" ${state.roIncludeVoice ? 'checked' : ''} ${vCount === 0 ? 'disabled' : ''} />
+        <span>${esc(t('readonlyIncludeVoice'))} (${vCount} / ${esc(formatBytes(vBytes))})</span>
+      </label>
+
+      <div id="ro-voice-size-warn" class="alert alert-warn ${state.roIncludeVoice && vCount > 0 ? '' : 'hidden'}">
+        ${esc(t('readonlyVoiceSizeWarn').replace('{size}', formatBytes(estBase64Bytes)))}
       </div>
-      <div style="margin-top:0.85rem;">
+
+      <div id="ro-extra-sections" class="${state.roMinimalMode ? 'hidden' : ''}">
+        <p style="font-weight:700; margin:0.6rem 0 0.35rem;">${esc(t('readonlySections'))}</p>
+        <div class="grid-3">
+          <label class="checkbox-row"><input type="checkbox" id="ro-sec-docs" checked /><span>${esc(t('tabDocs'))}</span></label>
+          <label class="checkbox-row"><input type="checkbox" id="ro-sec-care" checked /><span>${esc(t('tabCare'))}</span></label>
+          <label class="checkbox-row"><input type="checkbox" id="ro-sec-letters" checked /><span>${esc(t('tabLetters'))}</span></label>
+          <label class="checkbox-row"><input type="checkbox" id="ro-sec-accounts" /><span>${esc(t('tabAccounts'))}</span></label>
+        </div>
+      </div>
+
+      <div style="margin-top:0.9rem;">
         <button type="button" class="btn-accent" id="btn-export-readonly">📦 ${esc(t('exportReadonlyBtn'))}</button>
       </div>
     </div>
 
-    <div class="card no-print">
-      <h2>${esc(t('exportBackupTitle'))}</h2>
-      <p class="muted">${esc(t('exportBackupDesc'))}</p>
-      <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
-        <button type="button" class="btn-primary" id="btn-export-backup">💾 ${esc(t('exportBackupBtn'))}</button>
-        <button type="button" id="btn-import-backup-dash">📂 ${esc(t('importBackupDashBtn'))}</button>
-        <input type="file" id="dash-import-file" accept=".json" class="hidden" />
+    ${
+      !state.seniorMode
+        ? `
+      <div class="card no-print">
+        <h2>${esc(t('exportBackupTitle'))}</h2>
+        <p class="muted">${esc(t('exportBackupDesc'))}</p>
+        <label class="checkbox-row">
+          <input type="checkbox" id="backup-include-voice" ${vCount > 0 ? 'checked' : ''} ${vCount === 0 ? 'disabled' : ''} />
+          <span>${esc(t('backupIncludeVoice'))} (${vCount} / ${esc(formatBytes(vBytes))})</span>
+        </label>
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:0.5rem;">
+          <button type="button" class="btn-primary" id="btn-export-backup">💾 ${esc(t('exportBackupBtn'))}</button>
+          <button type="button" id="btn-import-backup-dash">📂 ${esc(t('importBackupDashBtn'))}</button>
+          <input type="file" id="dash-import-file" accept=".json" class="hidden" />
+        </div>
       </div>
-    </div>
+    `
+        : ''
+    }
   `;
 
   el.querySelectorAll<HTMLButtonElement>('[data-pmode]').forEach((btn) => {
@@ -784,6 +1097,11 @@ function renderPrintSharePanel(el: HTMLElement): void {
       state.printMode = btn.dataset.pmode as PrintMode;
       renderPrintSharePanel(el);
     });
+  });
+
+  document.getElementById('print-inc-voice-note')?.addEventListener('change', (e) => {
+    state.printIncludeVoiceNotice = (e.target as HTMLInputElement).checked;
+    document.getElementById('print-sheet-root')!.innerHTML = renderCard();
   });
 
   document.getElementById('print-ro-hint')?.addEventListener('input', (e) => {
@@ -798,10 +1116,25 @@ function renderPrintSharePanel(el: HTMLElement): void {
 
   document.getElementById('btn-print-now')?.addEventListener('click', () => window.print());
 
+  document.getElementById('ro-minimal-mode')?.addEventListener('change', (e) => {
+    state.roMinimalMode = (e.target as HTMLInputElement).checked;
+    document.getElementById('ro-extra-sections')?.classList.toggle('hidden', state.roMinimalMode);
+  });
+
+  document.getElementById('ro-include-voice')?.addEventListener('change', (e) => {
+    state.roIncludeVoice = (e.target as HTMLInputElement).checked;
+    document.getElementById('ro-voice-size-warn')?.classList.toggle('hidden', !(state.roIncludeVoice && vCount > 0));
+  });
+
   document.getElementById('btn-export-backup')?.addEventListener('click', async () => {
-    const encrypted = await encryptPayload(state.data!, state.cryptoKey!, state.saltBytes!, state.iterations);
+    const incVoice = (document.getElementById('backup-include-voice') as HTMLInputElement).checked;
+    const backupObj: BackupHandbookData = { ...state.data! };
+    if (incVoice && vCount > 0) {
+      backupObj.embeddedVoices = await collectDecryptedVoicesForExport();
+    }
+    const encrypted = await encryptPayload(backupObj, state.cryptoKey!, state.saltBytes!, state.iterations);
     const stamp = new Date().toISOString().slice(0, 10);
-    downloadTextFile(`family-care-backup-${stamp}.enc.json`, JSON.stringify(encrypted, null, 2), 'application/json');
+    downloadTextFile(`openlifebinder-backup-${stamp}.enc.json`, JSON.stringify(encrypted, null, 2), 'application/json');
     showToast(t('exportBackupBtn'));
   });
 
@@ -819,41 +1152,48 @@ function renderPrintSharePanel(el: HTMLElement): void {
     }
     const expiry = (document.getElementById('ro-expiry') as HTMLInputElement).value;
     const d = state.data!;
+    const minimal = (document.getElementById('ro-minimal-mode') as HTMLInputElement).checked;
+    const includeVoice = (document.getElementById('ro-include-voice') as HTMLInputElement).checked && vCount > 0;
+
     const payload: ReadOnlyPayload = {
       version: 1,
       readonly: true,
+      minimalSeniorView: minimal,
       exportedAt: new Date().toISOString(),
       expiryReminder: expiry || '',
-    };
-    if ((document.getElementById('ro-sec-profile') as HTMLInputElement).checked) {
-      payload.profile = {
+      profile: {
         name: d.profile.name,
         birthDate: d.profile.birthDate,
         bloodType: d.profile.bloodType,
         keyReminder: d.profile.keyReminder,
-      };
+      },
+      emergencyContacts: sortedContacts(d),
+      allergies: d.profile.allergies,
+      medications: d.profile.medications,
+    };
+
+    if (includeVoice) {
+      payload.voiceNotes = await collectDecryptedVoicesForExport();
     }
-    if ((document.getElementById('ro-sec-contacts') as HTMLInputElement).checked) payload.emergencyContacts = sortedContacts(d);
-    if ((document.getElementById('ro-sec-meds') as HTMLInputElement).checked) {
-      payload.allergies = d.profile.allergies;
-      payload.medications = d.profile.medications;
-    }
-    if ((document.getElementById('ro-sec-docs') as HTMLInputElement).checked) {
-      payload.ids = d.ids;
-      payload.insurance = d.insurance;
-    }
-    if ((document.getElementById('ro-sec-care') as HTMLInputElement).checked) payload.care = d.care;
-    if ((document.getElementById('ro-sec-accounts') as HTMLInputElement).checked) payload.accounts = d.accounts;
-    if ((document.getElementById('ro-sec-letters') as HTMLInputElement).checked) {
-      payload.letters = d.letters.filter((l) => l.showInReadonly !== false);
+
+    if (!minimal) {
+      if ((document.getElementById('ro-sec-docs') as HTMLInputElement).checked) {
+        payload.ids = d.ids;
+        payload.insurance = d.insurance;
+      }
+      if ((document.getElementById('ro-sec-care') as HTMLInputElement).checked) payload.care = d.care;
+      if ((document.getElementById('ro-sec-accounts') as HTMLInputElement).checked) payload.accounts = d.accounts;
+      if ((document.getElementById('ro-sec-letters') as HTMLInputElement).checked) {
+        payload.letters = d.letters.filter((l) => l.showInReadonly !== false);
+      }
     }
 
     const roSalt = generateSalt(16);
     const roKey = await deriveAesKey(pass, roSalt, PBKDF2_ITERATIONS);
     const encBundle = await encryptPayload(payload, roKey, roSalt, PBKDF2_ITERATIONS);
-    const html = buildReadOnlyStandaloneHtml(encBundle, expiry);
+    const html = buildReadOnlyStandaloneHtml(encBundle, expiry, minimal);
     const stamp = new Date().toISOString().slice(0, 10);
-    downloadTextFile(`family-emergency-readonly-${stamp}.html`, html, 'text/html;charset=utf-8');
+    downloadTextFile(`openlifebinder-readonly-${stamp}.html`, html, 'text/html;charset=utf-8');
     passInput.value = '';
     showToast(t('exportReadonlyBtn'));
   });
@@ -863,86 +1203,154 @@ function renderSettingsPanel(el: HTMLElement): void {
   el.innerHTML = `
     <div class="card">
       <h2>${esc(t('a11yTitle'))}</h2>
-      <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-        <label class="checkbox-row"><input id="set-large" type="checkbox" ${state.largeText ? 'checked' : ''} /><span>${esc(t('largeTextBtn'))}</span></label>
-        <label class="checkbox-row"><input id="set-hc" type="checkbox" ${state.highContrast ? 'checked' : ''} /><span>${esc(t('highContrastBtn'))}</span></label>
-        <label class="checkbox-row"><input id="set-rm" type="checkbox" ${state.reducedMotion ? 'checked' : ''} /><span>${esc(t('reducedMotionBtn'))}</span></label>
+      <div class="alert alert-ok">${esc(t('caregiverNotice'))}</div>
+      <label class="checkbox-row">
+        <input id="set-senior" type="checkbox" ${state.seniorMode ? 'checked' : ''} />
+        <span><strong>${esc(t('seniorModeToggleLabel'))}</strong></span>
+      </label>
+      ${
+        !state.seniorMode
+          ? `
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:0.5rem;">
+          <label class="checkbox-row"><input id="set-large" type="checkbox" ${state.largeText ? 'checked' : ''} /><span>${esc(t('largeTextBtn'))}</span></label>
+          <label class="checkbox-row"><input id="set-hc" type="checkbox" ${state.highContrast ? 'checked' : ''} /><span>${esc(t('highContrastBtn'))}</span></label>
+          <label class="checkbox-row"><input id="set-rm" type="checkbox" ${state.reducedMotion ? 'checked' : ''} /><span>${esc(t('reducedMotionBtn'))}</span></label>
+        </div>
+      `
+          : ''
+      }
+    </div>
+
+    ${
+      !state.seniorMode
+        ? `
+      <div class="card">
+        <h2>${esc(t('changePwdTitle'))}</h2>
+        <form id="change-pwd-form" style="max-width:520px;">
+          <div class="field"><label for="cp-old">${esc(t('oldPwd'))}</label><input id="cp-old" type="password" required /></div>
+          <div class="field"><label for="cp-new">${esc(t('newPwd'))}</label><input id="cp-new" type="password" required minlength="6" /></div>
+          <div class="field"><label for="cp-new2">${esc(t('confirmNewPwd'))}</label><input id="cp-new2" type="password" required minlength="6" /></div>
+          <button type="submit" class="btn-primary">${esc(t('changePwdBtn'))}</button>
+        </form>
       </div>
-    </div>
 
-    <div class="card">
-      <h2>${esc(t('changePwdTitle'))}</h2>
-      <form id="change-pwd-form" style="max-width:500px;">
-        <div class="field"><label for="cp-old">${esc(t('oldPwd'))}</label><input id="cp-old" type="password" required /></div>
-        <div class="field"><label for="cp-new">${esc(t('newPwd'))}</label><input id="cp-new" type="password" required minlength="6" /></div>
-        <div class="field"><label for="cp-new2">${esc(t('confirmNewPwd'))}</label><input id="cp-new2" type="password" required minlength="6" /></div>
-        <button type="submit" class="btn-primary">${esc(t('changePwdBtn'))}</button>
-      </form>
-    </div>
+      <div class="card">
+        <h2>${esc(t('threatTitle'))}</h2>
+        <p style="white-space:pre-line;">${esc(t('threatBody'))}</p>
+      </div>
 
-    <div class="card">
-      <h2>${esc(t('threatTitle'))}</h2>
-      <p style="white-space:pre-line;">${esc(t('threatBody'))}</p>
-    </div>
-
-    <div class="card" style="border-color: var(--danger);">
-      <h2 style="color: var(--danger);">${esc(t('dangerZoneTitle'))}</h2>
-      <p class="muted">${esc(t('dangerZoneDesc'))}</p>
-      <button type="button" class="btn-danger" id="btn-wipe-all">${esc(t('dangerZoneTitle'))}</button>
-    </div>
+      <div class="card" style="border-color: var(--danger);">
+        <h2 style="color: var(--danger);">${esc(t('dangerZoneTitle'))}</h2>
+        <p class="muted">${esc(t('dangerZoneDesc'))}</p>
+        <button type="button" class="btn-danger" id="btn-wipe-all">${esc(t('dangerZoneTitle'))}</button>
+      </div>
+    `
+        : ''
+    }
   `;
 
-  document.getElementById('set-large')?.addEventListener('change', (e) => {
-    state.largeText = (e.target as HTMLInputElement).checked;
+  document.getElementById('set-senior')?.addEventListener('change', (e) => {
+    state.seniorMode = (e.target as HTMLInputElement).checked;
     savePrefs();
     applyA11y();
-  });
-  document.getElementById('set-hc')?.addEventListener('change', (e) => {
-    state.highContrast = (e.target as HTMLInputElement).checked;
-    savePrefs();
-    applyA11y();
-  });
-  document.getElementById('set-rm')?.addEventListener('change', (e) => {
-    state.reducedMotion = (e.target as HTMLInputElement).checked;
-    savePrefs();
-    applyA11y();
+    renderAppView();
   });
 
-  document.getElementById('change-pwd-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const form = e.target as HTMLFormElement;
-    const oldP = (document.getElementById('cp-old') as HTMLInputElement).value;
-    const newP = (document.getElementById('cp-new') as HTMLInputElement).value;
-    const newP2 = (document.getElementById('cp-new2') as HTMLInputElement).value;
-    if (newP.length < 6) { showToast(t('pwdTooShort')); return; }
-    if (newP !== newP2) { showToast(t('pwdMismatch')); return; }
-    try {
-      const curRecord = await idbGetVault();
-      await decryptPayloadWithPassword(curRecord, oldP);
-      const newSalt = generateSalt(16);
-      const newKey = await deriveAesKey(newP, newSalt, PBKDF2_ITERATIONS);
-      state.cryptoKey = newKey;
-      state.saltBytes = newSalt;
-      state.iterations = PBKDF2_ITERATIONS;
-      await persistCurrentData();
-      form.reset();
-    } catch {
-      showToast(t('wrongPassword'));
-    }
-  });
+  if (!state.seniorMode) {
+    document.getElementById('set-large')?.addEventListener('change', (e) => {
+      state.largeText = (e.target as HTMLInputElement).checked;
+      savePrefs();
+      applyA11y();
+    });
+    document.getElementById('set-hc')?.addEventListener('change', (e) => {
+      state.highContrast = (e.target as HTMLInputElement).checked;
+      savePrefs();
+      applyA11y();
+    });
+    document.getElementById('set-rm')?.addEventListener('change', (e) => {
+      state.reducedMotion = (e.target as HTMLInputElement).checked;
+      savePrefs();
+      applyA11y();
+    });
 
-  document.getElementById('btn-wipe-all')?.addEventListener('click', async () => {
-    if (!window.confirm(t('wipeConfirmText'))) return;
-    await wipeAllLocalData();
-    state.hasVault = false;
-    state.unlocked = false;
-    state.cryptoKey = null;
-    state.saltBytes = null;
-    state.data = null;
-    state.activeTab = 'dashboard';
-    renderAuthView();
-    showToast(t('wipedDone'));
-  });
+    document.getElementById('change-pwd-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const oldP = (document.getElementById('cp-old') as HTMLInputElement).value;
+      const newP = (document.getElementById('cp-new') as HTMLInputElement).value;
+      const newP2 = (document.getElementById('cp-new2') as HTMLInputElement).value;
+      if (newP.length < 6) { showToast(t('pwdTooShort')); return; }
+      if (newP !== newP2) { showToast(t('pwdMismatch')); return; }
+      try {
+        const curRecord = await idbGetVault();
+        const verified = await decryptPayloadWithPassword(curRecord, oldP);
+        const allVoices = await idbGetAllVoices();
+        const decryptedVoices: Array<{ meta: (typeof allVoices)[number]; plainBuf: ArrayBuffer }> = [];
+        for (const vr of allVoices) {
+          const plainBuf = await decryptBinaryWithKey(vr, verified.key);
+          decryptedVoices.push({ meta: vr, plainBuf });
+        }
+
+        const newSalt = generateSalt(16);
+        const newKey = await deriveAesKey(newP, newSalt, PBKDF2_ITERATIONS);
+
+        for (const item of decryptedVoices) {
+          const reEnc = await encryptBinaryWithKey(item.plainBuf, newKey);
+          await idbPutVoice({
+            slot: item.meta.slot,
+            mimeType: item.meta.mimeType,
+            durationSec: item.meta.durationSec,
+            sizeBytes: item.meta.sizeBytes,
+            recordedAt: item.meta.recordedAt,
+            iv: reEnc.iv,
+            ciphertext: reEnc.ciphertext,
+          });
+        }
+
+        state.cryptoKey = newKey;
+        state.saltBytes = newSalt;
+        state.iterations = PBKDF2_ITERATIONS;
+        await persistCurrentData();
+        form.reset();
+      } catch {
+        showToast(t('wrongPassword'));
+      }
+    });
+
+    document.getElementById('btn-wipe-all')?.addEventListener('click', async () => {
+      if (!window.confirm(t('wipeConfirmText'))) return;
+      stopActiveRecording(true);
+      revokeAllVoiceUrls();
+      await wipeAllLocalData();
+      state.hasVault = false;
+      state.unlocked = false;
+      state.cryptoKey = null;
+      state.saltBytes = null;
+      state.data = null;
+      state.voiceIndex = {};
+      state.activeTab = 'dashboard';
+      renderAuthView();
+      showToast(t('wipedDone'));
+    });
+  }
+}
+
+async function restoreEmbeddedVoices(embeddedVoices: EmbeddedVoiceExport[] | undefined, targetKey: CryptoKey): Promise<void> {
+  if (!Array.isArray(embeddedVoices) || !embeddedVoices.length) return;
+  for (const v of embeddedVoices) {
+    if (!v || !VOICE_SLOTS.includes(v.slot) || !v.audioBase64) continue;
+    const rawBytes = base64ToBytes(v.audioBase64);
+    const enc = await encryptBinaryWithKey(rawBytes.buffer as ArrayBuffer, targetKey);
+    await idbPutVoice({
+      slot: v.slot,
+      mimeType: v.mimeType || 'audio/webm',
+      durationSec: Number(v.durationSec) || 1,
+      sizeBytes: rawBytes.byteLength,
+      recordedAt: v.recordedAt || new Date().toISOString(),
+      iv: enc.iv,
+      ciphertext: enc.ciphertext,
+    });
+  }
 }
 
 async function handleBackupFileImport(event: Event, isUnlockedImport: boolean): Promise<void> {
@@ -958,15 +1366,22 @@ async function handleBackupFileImport(event: Event, isUnlockedImport: boolean): 
       : 'Enter the password used to encrypt this backup file:';
     const pwd = window.prompt(promptMsg);
     if (!pwd) return;
-    const res = await decryptPayloadWithPassword<Partial<HandbookData>>(parsed, pwd);
+    const res = await decryptPayloadWithPassword<Partial<BackupHandbookData>>(parsed, pwd);
+    const embeddedVoices = res.data?.embeddedVoices;
+    if (res.data && 'embeddedVoices' in res.data) {
+      delete res.data.embeddedVoices;
+    }
     const normalized = normalizeHandbookData(res.data, state.lang);
 
     if (isUnlockedImport && state.unlocked && state.cryptoKey) {
+      await restoreEmbeddedVoices(embeddedVoices, state.cryptoKey);
       state.data = normalized;
+      await refreshVoiceIndex();
       await persistCurrentData();
       state.activeTab = 'dashboard';
       renderAppView();
     } else {
+      await restoreEmbeddedVoices(embeddedVoices, res.key);
       const enc = await encryptPayload(normalized, res.key, res.saltBytes, res.iterations);
       await idbPutVault(enc);
       state.hasVault = true;
@@ -975,6 +1390,7 @@ async function handleBackupFileImport(event: Event, isUnlockedImport: boolean): 
       state.saltBytes = res.saltBytes;
       state.iterations = res.iterations;
       state.data = normalized;
+      await refreshVoiceIndex();
       state.activeTab = 'dashboard';
       renderAppView();
       showToast(t('savedOk'));
@@ -994,6 +1410,20 @@ export async function startApp(): Promise<void> {
       w.classList.remove('hidden');
     }
   }
+
+  document.getElementById('btn-senior-mode')?.addEventListener('click', () => {
+    state.seniorMode = !state.seniorMode;
+    savePrefs();
+    applyA11y();
+    if (state.unlocked) renderAppView();
+  });
+
+  document.getElementById('btn-exit-senior')?.addEventListener('click', () => {
+    state.seniorMode = false;
+    savePrefs();
+    applyA11y();
+    if (state.unlocked) renderAppView();
+  });
 
   document.getElementById('btn-lang')?.addEventListener('click', () => {
     state.lang = state.lang === 'zh-CN' ? 'en' : 'zh-CN';
@@ -1016,10 +1446,18 @@ export async function startApp(): Promise<void> {
   });
 
   document.getElementById('btn-lock')?.addEventListener('click', () => {
+    stopActiveRecording(true);
+    revokeAllVoiceUrls();
     state.unlocked = false;
     state.cryptoKey = null;
     state.data = null;
+    state.voiceIndex = {};
     renderAuthView();
+  });
+
+  window.addEventListener('pagehide', () => {
+    stopActiveRecording(true);
+    revokeAllVoiceUrls();
   });
 
   document.getElementById('auth-form')?.addEventListener('submit', (e) => void handleAuthSubmit(e as SubmitEvent));
@@ -1030,12 +1468,15 @@ export async function startApp(): Promise<void> {
 
   document.getElementById('btn-wipe-from-auth')?.addEventListener('click', async () => {
     if (!window.confirm(t('wipeConfirmText'))) return;
+    stopActiveRecording(true);
+    revokeAllVoiceUrls();
     await wipeAllLocalData();
     state.hasVault = false;
     state.unlocked = false;
     state.cryptoKey = null;
     state.saltBytes = null;
     state.data = null;
+    state.voiceIndex = {};
     renderAuthView();
     showToast(t('wipedDone'));
   });
