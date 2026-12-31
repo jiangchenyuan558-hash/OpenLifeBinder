@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1e3a5f" />
-  <meta name="description" content="本地优先、端到端加密、可打印的家庭应急与照护说明书" />
-  <title>家庭应急与照护说明书 | Family Emergency & Care Handbook</title>
+  <meta name="description" content="OpenLifeBinder：本地优先、端到端加密、老人友好、支持本地加密语音与打印的家庭应急与照护说明书" />
+  <title>OpenLifeBinder · 家庭应急与照护说明书</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231e3a5f'/%3E%3Cpath d='M28 14h8v14h14v8H36v14h-8V36H14v-8h14z' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Family%20Emergency%20%26%20Care%20Handbook%22%2C%22short_name%22%3A%22CareHandbook%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f5f7fa%22%2C%22theme_color%22%3A%22%231e3a5f%22%7D" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22OpenLifeBinder%22%2C%22short_name%22%3A%22OpenLifeBinder%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6f9%22%2C%22theme_color%22%3A%22%231e3a5f%22%7D" />
   <style>
     :root {
       --bg: #f4f6f9;
@@ -28,6 +28,8 @@
       --focus: #2563eb;
       --radius: 10px;
       --font-size-base: 16px;
+      --btn-min-h: 40px;
+      --btn-pad: 0.55rem 0.95rem;
       --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
 
@@ -35,12 +37,36 @@
       --font-size-base: 20px;
     }
 
+    /* Senior Mode: Extra-large readable font, high contrast, oversized tap targets, zero motion */
+    html[data-senior-mode="true"] {
+      --font-size-base: 22px;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #000000;
+      --text-muted: #111827;
+      --primary: #0b2545;
+      --primary-hover: #05162b;
+      --accent: #065f46;
+      --danger: #991b1b;
+      --danger-bg: #fee2e2;
+      --warn: #78350f;
+      --warn-bg: #fef3c7;
+      --ok: #14532d;
+      --ok-bg: #dcfce7;
+      --border: #000000;
+      --focus: #d97706;
+      --btn-min-h: 58px;
+      --btn-pad: 0.9rem 1.35rem;
+      --shadow: none;
+    }
+
     html[data-high-contrast="true"] {
       --bg: #000000;
       --surface: #0a0a0a;
       --surface-alt: #1a1a1a;
       --text: #ffffff;
-      --text-muted: #e5e7eb;
+      --text-muted: #f3f4f6;
       --primary: #ffd60a;
       --primary-hover: #ffea70;
       --accent: #38bdf8;
@@ -55,14 +81,18 @@
       --shadow: none;
     }
 
-    html[data-high-contrast="true"] .btn-primary {
+    html[data-high-contrast="true"] .btn-primary,
+    html[data-high-contrast="true"] .btn-accent {
       color: #000000;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     html[data-reduced-motion="true"] *,
     html[data-reduced-motion="true"] *::before,
-    html[data-reduced-motion="true"] *::after {
+    html[data-reduced-motion="true"] *::after,
+    html[data-senior-mode="true"] *,
+    html[data-senior-mode="true"] *::before,
+    html[data-senior-mode="true"] *::after {
       animation: none !important;
       transition: none !important;
       scroll-behavior: auto !important;
@@ -81,7 +111,7 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
       font-size: var(--font-size-base);
-      line-height: 1.6;
+      line-height: 1.65;
       color: var(--text);
       background: var(--bg);
     }
@@ -98,23 +128,23 @@
     .skip-link:focus { left: 0.5rem; top: 0.5rem; }
 
     :focus-visible {
-      outline: 3px solid var(--focus);
+      outline: 3.5px solid var(--focus);
       outline-offset: 2px;
     }
 
     .disclaimer-bar {
       background: var(--warn-bg);
       color: var(--warn);
-      border-bottom: 1px solid var(--border);
-      padding: 0.55rem 1rem;
-      font-size: 0.9rem;
+      border-bottom: 2px solid var(--border);
+      padding: 0.6rem 1rem;
+      font-size: 0.92rem;
       text-align: center;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     header.app-header {
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
       padding: 0.85rem 1rem;
       position: sticky;
       top: 0;
@@ -122,7 +152,7 @@
     }
 
     .header-inner {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -135,26 +165,26 @@
       display: flex;
       align-items: center;
       gap: 0.6rem;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 1.15rem;
     }
 
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.5rem;
       align-items: center;
     }
 
     main.container {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 1.25rem auto 3rem;
       padding: 0 1rem;
     }
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: var(--radius);
       padding: 1.25rem;
       box-shadow: var(--shadow);
@@ -166,15 +196,15 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
       margin-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
       padding-bottom: 0.75rem;
     }
 
     h1, h2, h3 { margin: 0 0 0.5rem; line-height: 1.3; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.25rem; }
+    h1 { font-size: 1.45rem; }
+    h2 { font-size: 1.22rem; }
     h3 { font-size: 1.05rem; }
 
     p { margin: 0 0 0.75rem; }
@@ -195,13 +225,13 @@
     .field {
       display: flex;
       flex-direction: column;
-      gap: 0.3rem;
-      margin-bottom: 0.85rem;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
     }
 
     label {
-      font-weight: 600;
-      font-size: 0.95rem;
+      font-weight: 700;
+      font-size: 0.96rem;
     }
 
     input[type="text"],
@@ -212,28 +242,31 @@
     select,
     textarea {
       width: 100%;
-      padding: 0.6rem 0.75rem;
+      padding: 0.65rem 0.8rem;
+      min-height: var(--btn-min-h);
       font-size: 1rem;
       font-family: inherit;
       color: var(--text);
       background: var(--surface);
-      border: 1.5px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 8px;
     }
 
-    textarea { min-height: 92px; resize: vertical; }
+    textarea { min-height: 96px; resize: vertical; }
 
     .checkbox-row {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
-      margin: 0.5rem 0;
+      gap: 0.65rem;
+      margin: 0.55rem 0;
       cursor: pointer;
+      min-height: 40px;
     }
 
     .checkbox-row input[type="checkbox"] {
-      width: 1.2rem;
-      height: 1.2rem;
+      width: 1.35rem;
+      height: 1.35rem;
+      flex-shrink: 0;
       accent-color: var(--primary);
     }
 
@@ -241,15 +274,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
-      padding: 0.55rem 0.95rem;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
+      gap: 0.45rem;
+      min-height: var(--btn-min-h);
+      padding: var(--btn-pad);
+      border-radius: 9px;
+      border: 2px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 600;
+      font-size: 0.96rem;
+      font-weight: 700;
       cursor: pointer;
       text-decoration: none;
     }
@@ -276,14 +310,25 @@
       color: #ffffff;
     }
 
-    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.88rem; }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.88rem;
+    }
+
+    html[data-senior-mode="true"] .btn-sm {
+      min-height: 50px;
+      padding: 0.65rem 1rem;
+      font-size: 0.98rem;
+    }
 
     .alert {
-      padding: 0.85rem 1rem;
+      padding: 0.9rem 1rem;
       border-radius: 8px;
-      border: 1.5px solid var(--border);
+      border: 2px solid var(--border);
       margin-bottom: 1rem;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
+      font-weight: 600;
     }
     .alert-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
     .alert-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
@@ -292,15 +337,14 @@
     .nav-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.5rem;
       margin-bottom: 1rem;
     }
 
     .nav-tab {
       background: var(--surface);
-      border: 1.5px solid var(--border);
-      padding: 0.5rem 0.85rem;
-      border-radius: 8px;
+      border: 2px solid var(--border);
+      border-radius: 9px;
     }
 
     .nav-tab[aria-selected="true"] {
@@ -314,13 +358,13 @@
 
     .module-card {
       background: var(--surface);
-      border: 1.5px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: var(--radius);
-      padding: 1rem;
+      padding: 1.1rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.6rem;
+      gap: 0.65rem;
       text-align: left;
       cursor: pointer;
     }
@@ -328,20 +372,21 @@
 
     .badge {
       display: inline-block;
-      padding: 0.18rem 0.55rem;
+      padding: 0.2rem 0.65rem;
       border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border: 1px solid currentColor;
+      font-size: 0.85rem;
+      font-weight: 800;
+      border: 2px solid currentColor;
     }
     .badge-ok { color: var(--ok); background: var(--ok-bg); }
     .badge-warn { color: var(--warn); background: var(--warn-bg); }
+    .badge-rec { color: var(--danger); background: var(--danger-bg); }
 
     .item-box {
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 0.9rem;
-      margin-bottom: 0.75rem;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      padding: 1rem;
+      margin-bottom: 0.85rem;
       background: var(--surface-alt);
     }
 
@@ -349,22 +394,55 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.65rem;
       gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* Voice Recorder Card */
+    .voice-slot-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 0.9rem;
+      background: var(--surface-alt);
+    }
+    .voice-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-top: 0.65rem;
+    }
+    .voice-audio {
+      width: 100%;
+      margin-top: 0.7rem;
+      min-height: 44px;
+    }
+
+    /* Senior Mode Quick Emergency View Banner */
+    .senior-banner {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 2.5px solid var(--ok);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
     }
 
     .status-toast {
       position: fixed;
       bottom: 1rem;
       right: 1rem;
-      max-width: 380px;
+      max-width: 420px;
       z-index: 200;
-      padding: 0.8rem 1rem;
-      border-radius: 8px;
+      padding: 0.85rem 1.1rem;
+      border-radius: 10px;
       background: var(--primary);
       color: #ffffff;
-      font-weight: 600;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
     }
     html[data-high-contrast="true"] .status-toast { color: #000000; border: 2px solid #fff; }
 
@@ -400,8 +478,8 @@
       min-height: 54mm;
       border: 1.5pt dashed #000;
       padding: 3.5mm;
-      font-size: 8.5pt;
-      line-height: 1.35;
+      font-size: 8.2pt;
+      line-height: 1.32;
       background: #fff;
       color: #000;
       display: flex;
@@ -410,8 +488,8 @@
     }
 
     .wallet-card h4 {
-      margin: 0 0 2mm;
-      font-size: 10pt;
+      margin: 0 0 1.8mm;
+      font-size: 9.8pt;
       border-bottom: 1.5pt solid #000;
       padding-bottom: 1mm;
       display: flex;
@@ -419,7 +497,7 @@
     }
 
     .wallet-card p, .wallet-card ul {
-      margin: 0 0 1.5mm;
+      margin: 0 0 1.3mm;
       padding: 0;
       list-style: none;
     }
@@ -433,7 +511,7 @@
     }
 
     .fridge-card h2 {
-      font-size: 22pt;
+      font-size: 21pt;
       border-bottom: 3pt solid #000;
       padding-bottom: 3mm;
       margin-bottom: 5mm;
@@ -499,7 +577,7 @@
 
     @media print {
       @page { margin: 8mm; }
-      body { background: #fff !important; color: #000 !important; }
+      body { background: #fff !important; color: #000 !important; font-size: 12pt !important; }
       .no-print { display: none !important; }
       main.container { max-width: none; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; margin: 0; }
@@ -507,26 +585,28 @@
       .fridge-card, .emergency-sheet { width: 100%; }
       .wallet-sheet { width: 100%; padding: 0; }
     }
+
   </style>
 </head>
 <body>
   <a class="skip-link no-print" href="#main-content" data-i18n="skipToMain">跳到主要内容</a>
 
   <div class="disclaimer-bar no-print" role="note" data-i18n="globalDisclaimer">
-    ⚠️ 本工具仅用于家庭信息整理，不构成医疗诊断、治疗建议或法律文件/遗嘱；请勿存放任何明文密码。所有数据仅加密保存在本地。
+    ⚠️ 本工具仅用于家庭信息整理，不是医疗/法律建议，语音仅信息记录；请勿存放明文密码。所有文字与语音均仅在本地加密保存，零上传。
   </div>
 
   <header class="app-header no-print">
     <div class="header-inner">
       <div class="brand">
         <span aria-hidden="true">🩺</span>
-        <span data-i18n="appTitle">家庭应急与照护说明书</span>
+        <span data-i18n="appTitle">OpenLifeBinder · 家庭应急与照护说明书</span>
       </div>
       <div class="toolbar" role="group" aria-label="快捷工具">
+        <button type="button" class="btn-sm" id="btn-senior-mode" aria-pressed="false" data-i18n="seniorModeBtn">👴 老人模式</button>
         <button type="button" class="btn-sm" id="btn-lang" aria-label="切换语言">EN / 中文</button>
         <button type="button" class="btn-sm" id="btn-large-text" aria-pressed="false" data-i18n="largeTextBtn">大字模式</button>
         <button type="button" class="btn-sm" id="btn-high-contrast" aria-pressed="false" data-i18n="highContrastBtn">高对比</button>
-        <button type="button" class="btn-sm hidden" id="btn-lock" data-i18n="lockNow">锁定</button>
+        <button type="button" class="btn-sm hidden" id="btn-lock" data-i18n="lockNow">立即锁定</button>
       </div>
     </div>
   </header>
@@ -536,15 +616,12 @@
 
     <!-- 1. 欢迎 / 解锁页 -->
     <section id="view-auth" class="no-print" aria-labelledby="auth-heading">
-      <div class="card" style="max-width: 620px; margin: 1.5rem auto;">
+      <div class="card" style="max-width: 660px; margin: 1.5rem auto;">
         <h1 id="auth-heading" data-i18n="authTitleCreate">创建本地加密档案</h1>
-        <p class="muted" id="auth-subtitle" data-i18n="authSubCreate">
-          所有内容使用 WebCrypto (PBKDF2 + AES-256-GCM) 在您的浏览器本地加密，不上传任何服务器，不发起任何网络请求。
-        </p>
+        <p class="muted" id="auth-subtitle" data-i18n="authSubCreate"></p>
 
-        <div class="alert alert-warn" role="note" data-i18n="masterPwdNotice">
-          重要提示：主密码不会以任何形式存储。一旦忘记主密码，本地加密档案无法恢复。请牢记密码并定期导出加密备份。
-        </div>
+        <div class="alert alert-ok" role="note" data-i18n="caregiverNotice"></div>
+        <div class="alert alert-warn" role="note" data-i18n="masterPwdNotice"></div>
 
         <form id="auth-form">
           <div class="field">
@@ -559,7 +636,7 @@
           <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:0.75rem;">
             <button type="submit" class="btn-primary" id="auth-submit-btn" data-i18n="createVaultBtn">创建加密档案</button>
             <button type="button" id="btn-import-from-auth" data-i18n="importBackupBtn">从加密备份恢复</button>
-            <button type="button" class="btn-danger hidden" id="btn-wipe-from-auth" data-i18n="wipeDataBtn">忘记密码：删除全部本地数据</button>
+            <button type="button" class="btn-danger hidden" id="btn-wipe-from-auth" data-i18n="wipeDataBtn">忘记密码：删除全部本地数据（含语音）</button>
           </div>
         </form>
         <input type="file" id="auth-import-file" accept=".json" class="hidden" />
@@ -568,6 +645,12 @@
 
     <!-- 2. 主应用区（解锁后可见） -->
     <section id="view-app" class="hidden">
+      <div id="senior-mode-banner" class="senior-banner hidden no-print" role="region" aria-label="Senior Mode Notice">
+        <span data-i18n="seniorBanner"></span>
+        <div style="margin-top:0.6rem;">
+          <button type="button" class="btn-sm" id="btn-exit-senior" data-i18n="exitSeniorBtn"></button>
+        </div>
+      </div>
       <nav class="nav-tabs no-print" role="tablist" aria-label="功能模块" id="main-tabs"></nav>
       <div id="panel-container"></div>
     </section>
@@ -580,261 +663,344 @@
     'use strict';
 
     /* ============================================================
-     * 1. 常量与国际化字典 (Zero External Network Requests)
+     * 1. 常量、语音槽位定义与国际化字典 (Zero External Requests)
      * ============================================================ */
-    const DB_NAME = 'family_emergency_care_handbook_v1';
-    const STORE_NAME = 'vault';
+    const DB_NAME = 'openlifebinder_vault_v1';
+    const LEGACY_DB_NAME = 'family_emergency_care_handbook_v1';
+    const VAULT_STORE = 'vault';
+    const VOICE_STORE = 'voice_blobs';
     const VAULT_KEY = 'primary_encrypted_vault';
     const PBKDF2_ITERATIONS = 310000;
-    const PREF_KEY = 'fech_ui_prefs_v1'; // 仅存 UI 偏好(语言/无障碍)，绝不存密码或档案数据
+    const PREF_KEY = 'openlifebinder_ui_prefs_v1';
+    const MAX_VOICE_SECONDS = 60;
+
+    const VOICE_SLOTS = [
+      'emergencyNote',
+      'medicationGuide',
+      'itemLocations',
+      'messageToFamily',
+      'petsAndChildren'
+    ];
 
     const I18N = {
-      'zh-CN': {
-        skipToMain: '跳到主要内容',
-        appTitle: '家庭应急与照护说明书',
-        globalDisclaimer: '⚠️ 本工具仅用于家庭信息整理，不构成医疗诊断、治疗建议或法律文件/遗嘱；请勿存放任何明文密码。所有数据仅加密保存在本地。',
-        largeTextBtn: '大字模式',
-        highContrastBtn: '高对比',
-        reducedMotionBtn: '减少动画',
-        lockNow: '立即锁定',
-        authTitleCreate: '创建本地加密档案',
-        authSubCreate: '所有内容使用 WebCrypto (PBKDF2 + AES-256-GCM) 在您的浏览器本地加密，不上传任何服务器，不发起任何网络请求。',
-        authTitleUnlock: '解锁本地加密档案',
-        authSubUnlock: '请输入主密码解密本地档案。错误密码无法解密。',
-        masterPwdNotice: '重要提示：主密码不会以任何形式存储。一旦忘记主密码，本地加密档案无法恢复。请牢记密码并定期导出加密备份。',
-        masterPassword: '主密码（至少 6 位，建议 12 位以上）',
-        confirmPassword: '确认主密码',
-        createVaultBtn: '创建加密档案',
-        unlockVaultBtn: '解锁档案',
-        importBackupBtn: '从加密备份恢复',
-        wipeDataBtn: '忘记密码：删除全部本地数据',
-        pwdMismatch: '两次输入的主密码不一致。',
-        pwdTooShort: '主密码长度至少 6 位。',
-        wrongPassword: '主密码错误或本地密文已损坏，无法解密。',
-        cryptoUnavailable: '当前浏览器环境不支持 WebCrypto (crypto.subtle)。请使用现代浏览器通过 https://、http://localhost 或本地文件打开。',
-        savedOk: '已加密保存到本地',
-        tabDashboard: '仪表盘',
-        tabEmergency: '紧急卡',
-        tabMeds: '用药与过敏',
-        tabContacts: '紧急联系人',
-        tabDocs: '证件与保险',
-        tabAccounts: '账户说明',
-        tabCare: '照护/宠物/孩子',
-        tabLetters: '给家人的信',
-        tabPrintShare: '打印与分享',
-        tabSettings: '设置与安全',
-        lastUpdated: '最后更新时间',
-        cardStatusComplete: '紧急卡已完整',
-        cardStatusIncomplete: '紧急卡待完善（建议填姓名、至少1位联系人与关键提醒）',
-        saveBtn: '加密保存',
-        addBtn: '新增一项',
-        removeBtn: '删除',
-        name: '姓名',
-        birthDate: '出生日期（可选）',
-        bloodType: '血型（可选）',
-        keyReminder: '关键提醒（一句话，如“先联系女儿”“医保卡在书桌第二层抽屉”）',
-        showOnPrint: '在打印卡中显示以上核心信息',
-        allergies: '过敏信息',
-        allergyName: '过敏原',
-        reaction: '反应症状',
-        medications: '常用药',
-        medName: '药名',
-        dose: '剂量',
-        frequency: '频率',
-        note: '备注',
-        medicalNote: '提示：此处仅用于个人记录，不构成任何医疗诊断或用药建议。',
-        contactName: '联系人姓名',
-        relation: '关系',
-        phone: '电话',
-        priority: '优先级（1 为最优先）',
-        idsSection: '证件存放位置',
-        insuranceSection: '保险信息',
-        docType: '类型（身份证/医保卡/护照/商业险等）',
-        provider: '机构/保险公司',
-        numberHint: '编号提示（仅填后四位或提示，切勿填完整证件号）',
-        location: '存放位置',
-        contactInfo: '联系人/客服电话',
-        accountWarning: '严禁存放明文密码！仅记录“账号在哪里找/联系谁/如何恢复”，避免密码泄露风险。',
-        serviceName: '服务/平台名',
-        usernameHint: '用户名提示（如常用邮箱前缀）',
-        whereToFind: '密码在哪里找 / 找谁（如密码管理器应急访问、纸质备忘存放处）',
-        recoveryHint: '恢复邮箱/手机号提示（仅后四位）',
-        familyHandle: '希望紧急时由家人处理该账户',
-        careWarning: '提示：照护偏好仅记录个人意愿，不具有正式法律效力；如需法律效力请咨询律师签署正式文件。',
-        carePreferences: '照护偏好（如就医习惯、联系顺序、照护意愿等）',
-        petsSection: '宠物安排',
-        petName: '宠物名字/品种',
-        feeding: '喂食与用药习惯',
-        vet: '常用兽医/电话',
-        keyLocation: '备用钥匙存放处',
-        childrenSection: '孩子安排',
-        childName: '孩子姓名',
-        school: '学校/班级',
-        pickup: '接送安排与授权人',
-        lettersWarning: '提示：给家人的信 / 时间胶囊仅作情感与事务嘱托，不是具有法律效力的正式遗嘱。',
-        letterTitle: '标题',
-        letterContent: '信件内容',
-        unlockType: '解锁方式',
-        unlockNow: '立即查看',
-        unlockDate: '指定日期后',
-        unlockEvent: '指定事件说明',
-        unlockValue: '日期或事件说明',
-        showInReadonly: '允许在只读分享包中显示',
-        printWallet: '钱包卡（信用卡尺寸 85.6×54mm）',
-        printFridge: '冰箱卡（A4/A5 大字黑白高对比）',
-        printEmergency: '急救卡（A4 家庭固定位置完整版）',
-        printNowBtn: '立即打印当前卡片',
-        includeAccountsPrint: '打印急救卡时包含“关键账户说明”（默认关闭）',
-        readonlyHintLabel: '在冰箱卡/急救卡底部印上只读包提示（可选，勿写明文口令）',
-        readonlyHintPlaceholder: '例如：只读档案存于客厅书柜 U 盘，口令为家庭约定词',
-        exportBackupTitle: '导出 / 导入加密备份文件',
-        exportBackupDesc: '备份文件使用当前主密码通过 AES-256-GCM 加密，可用于换设备恢复或离线归档。',
-        exportBackupBtn: '下载加密备份 (.json)',
-        importBackupDashBtn: '导入加密备份 (.json)',
-        readonlyExportTitle: '导出加密只读 HTML 包（给家人应急查看）',
-        readonlyExportDesc: '生成一个可完全离线打开的单文件 HTML。家人输入独立口令即可解密查看授权字段，不可编辑，可直接打印。',
-        readonlyPassphrase: '只读包独立口令（请与主密码不同，至少 6 位）',
-        readonlyExpiry: '过期/更新提醒日期（可选）',
-        readonlySections: '授权在只读包中显示的模块：',
-        exportReadonlyBtn: '生成并下载加密只读 HTML 包',
-        changePwdTitle: '修改主密码',
-        oldPwd: '当前主密码',
-        newPwd: '新主密码（至少 6 位）',
-        confirmNewPwd: '确认新主密码',
-        changePwdBtn: '更新主密码并重新加密',
-        a11yTitle: '语言与无障碍设置',
-        dangerZoneTitle: '危险操作：删除全部本地数据',
-        dangerZoneDesc: '将永久删除本地 IndexedDB 加密档案及界面偏好，无本地残留。删除前请确保已备份。',
-        wipeConfirmText: '确认永久删除本设备上的所有加密档案与本地数据吗？此操作无法撤销。',
-        wipedDone: '已彻底清除所有本地数据。',
-        threatTitle: '隐私、威胁模型与开源说明',
-        threatBody: '• 零网络请求、无分析、无广告、无云端账号。\n• 防护范围：设备丢失或被他人拿到硬盘时，没有主密码无法解密 IndexedDB 密文；导出备份与只读包均为 AES-256-GCM 密文。\n• 不防护范围：已中木马/键盘记录器的设备、屏幕偷窥、弱口令暴力破解或主密码泄露。\n• 许可证：MIT License（纯前端离线可用）。'
-      },
-      'en': {
-        skipToMain: 'Skip to main content',
-        appTitle: 'Family Emergency & Care Handbook',
-        globalDisclaimer: '⚠️ Informational tool only — NOT medical advice, diagnosis, or a legal will. Do NOT store plaintext passwords. All data stays encrypted locally.',
-        largeTextBtn: 'Large Text',
-        highContrastBtn: 'High Contrast',
-        reducedMotionBtn: 'Reduce Motion',
-        lockNow: 'Lock',
-        authTitleCreate: 'Create Local Encrypted Vault',
-        authSubCreate: 'Encrypted locally in your browser using WebCrypto (PBKDF2 + AES-256-GCM). Zero servers, zero network requests.',
-        authTitleUnlock: 'Unlock Local Encrypted Vault',
-        authSubUnlock: 'Enter your master password to decrypt. A wrong password cannot unlock the vault.',
-        masterPwdNotice: 'Important: Your master password is NEVER stored. If forgotten, local data cannot be recovered. Export encrypted backups regularly.',
-        masterPassword: 'Master Password (min 6 chars, 12+ recommended)',
-        confirmPassword: 'Confirm Master Password',
-        createVaultBtn: 'Create Encrypted Vault',
-        unlockVaultBtn: 'Unlock Vault',
-        importBackupBtn: 'Restore from Encrypted Backup',
-        wipeDataBtn: 'Forgot Password: Delete All Local Data',
-        pwdMismatch: 'Passwords do not match.',
-        pwdTooShort: 'Password must be at least 6 characters.',
-        wrongPassword: 'Incorrect master password or corrupted ciphertext.',
-        cryptoUnavailable: 'WebCrypto (crypto.subtle) is unavailable in this browser context. Open via https://, http://localhost, or a modern browser.',
-        savedOk: 'Encrypted and saved locally',
-        tabDashboard: 'Dashboard',
-        tabEmergency: 'Emergency Card',
-        tabMeds: 'Meds & Allergies',
-        tabContacts: 'Contacts',
-        tabDocs: 'IDs & Insurance',
-        tabAccounts: 'Account Hints',
-        tabCare: 'Care / Pets / Kids',
-        tabLetters: 'Letters',
-        tabPrintShare: 'Print & Share',
-        tabSettings: 'Settings & Security',
-        lastUpdated: 'Last Updated',
-        cardStatusComplete: 'Emergency Card Complete',
-        cardStatusIncomplete: 'Emergency Card Incomplete (add name, 1+ contact & key reminder)',
-        saveBtn: 'Save Encrypted',
-        addBtn: 'Add Item',
-        removeBtn: 'Remove',
-        name: 'Full Name',
-        birthDate: 'Birth Date (optional)',
-        bloodType: 'Blood Type (optional)',
-        keyReminder: 'Key Reminder (1 sentence, e.g., "Call daughter first; insurance card in desk drawer #2")',
-        showOnPrint: 'Show core details on printed cards',
-        allergies: 'Allergies',
-        allergyName: 'Allergen',
-        reaction: 'Reaction',
-        medications: 'Regular Medications',
-        medName: 'Medication',
-        dose: 'Dose',
-        frequency: 'Frequency',
-        note: 'Notes',
-        medicalNote: 'Note: Personal record only. NOT medical advice or treatment guidance.',
-        contactName: 'Contact Name',
-        relation: 'Relationship',
-        phone: 'Phone',
-        priority: 'Priority (1 = highest)',
-        idsSection: 'ID Document Locations',
-        insuranceSection: 'Insurance Policies',
-        docType: 'Type (ID / Health Card / Passport / Policy)',
-        provider: 'Issuer / Insurer',
-        numberHint: 'Number Hint (last 4 digits only — NEVER full ID)',
-        location: 'Where It Is Stored',
-        contactInfo: 'Contact / Hotline',
-        accountWarning: 'NEVER store plaintext passwords! Only record where credentials can be found or whom to contact.',
-        serviceName: 'Service / Platform',
-        usernameHint: 'Username Hint',
-        whereToFind: 'Where to Find Access / Who to Contact',
-        recoveryHint: 'Recovery Email / Phone Hint (last 4 digits)',
-        familyHandle: 'Ask family to handle this account in an emergency',
-        careWarning: 'Note: Care preferences record personal wishes only and are NOT a legally binding advance directive.',
-        carePreferences: 'Care Preferences (hospital preference, contact order, personal wishes)',
-        petsSection: 'Pet Care',
-        petName: 'Pet Name / Species',
-        feeding: 'Feeding & Meds',
-        vet: 'Vet Name & Phone',
-        keyLocation: 'Spare Key Location',
-        childrenSection: 'Children Arrangements',
-        childName: 'Child Name',
-        school: 'School / Class',
-        pickup: 'Pickup Plan & Authorized Adults',
-        lettersWarning: 'Note: Letters / Time Capsules are personal messages only and are NOT a legal will.',
-        letterTitle: 'Title',
-        letterContent: 'Message',
-        unlockType: 'Unlock Mode',
-        unlockNow: 'Immediate',
-        unlockDate: 'After Specific Date',
-        unlockEvent: 'Specific Event Note',
-        unlockValue: 'Date or Event Description',
-        showInReadonly: 'Include in Read-Only Share Package',
-        printWallet: 'Wallet Card (Credit Card 85.6×54mm)',
-        printFridge: 'Fridge Card (A4/A5 Large High-Contrast)',
-        printEmergency: 'Emergency Sheet (A4 Home Reference)',
-        printNowBtn: 'Print Selected Card',
-        includeAccountsPrint: 'Include Account Hints on Emergency Sheet (off by default)',
-        readonlyHintLabel: 'Optional Read-Only Package Hint on Fridge/Emergency Card (never print plaintext passcode)',
-        readonlyHintPlaceholder: 'e.g., Read-only HTML on living room USB; passcode is our family code word',
-        exportBackupTitle: 'Export / Import Encrypted Backup',
-        exportBackupDesc: 'Encrypted with your master password (AES-256-GCM) for device transfer or offline archiving.',
-        exportBackupBtn: 'Download Encrypted Backup (.json)',
-        importBackupDashBtn: 'Import Encrypted Backup (.json)',
-        readonlyExportTitle: 'Export Encrypted Read-Only HTML Package',
-        readonlyExportDesc: 'Creates a single offline HTML file. Family enters a separate passcode to view authorized fields (read-only & printable).',
-        readonlyPassphrase: 'Separate Read-Only Passcode (different from master password, min 6 chars)',
-        readonlyExpiry: 'Review / Expiry Reminder Date (optional)',
-        readonlySections: 'Authorized sections for read-only package:',
-        exportReadonlyBtn: 'Generate & Download Encrypted Read-Only HTML',
-        changePwdTitle: 'Change Master Password',
-        oldPwd: 'Current Master Password',
-        newPwd: 'New Master Password (min 6 chars)',
-        confirmNewPwd: 'Confirm New Master Password',
-        changePwdBtn: 'Update Master Password & Re-encrypt',
-        a11yTitle: 'Language & Accessibility',
-        dangerZoneTitle: 'Danger Zone: Delete All Local Data',
-        dangerZoneDesc: 'Permanently wipes the local IndexedDB encrypted vault and UI preferences with zero residue.',
-        wipeConfirmText: 'Permanently delete ALL encrypted data on this device? This cannot be undone.',
-        wipedDone: 'All local data has been permanently deleted.',
-        threatTitle: 'Privacy, Threat Model & Open Source',
-        threatBody: '• Zero network requests, no analytics, no ads, no accounts.\n• Protects against: lost/stolen devices and accidental cloud leaks (IndexedDB & exports store AES-256-GCM ciphertext only).\n• Does NOT protect against: malware/keyloggers on an infected device, shoulder surfing, weak passwords, or a stolen master password.\n• License: MIT License (pure frontend, offline-capable).'
-      }
-    };
+  "zh-CN": {
+    "skipToMain": "跳到主要内容",
+    "appTitle": "OpenLifeBinder · 家庭应急与照护说明书",
+    "globalDisclaimer": "⚠️ 本工具仅用于家庭信息整理，不是医疗/法律建议，语音仅信息记录；请勿存放明文密码。所有文字与语音均仅在本地加密保存，零上传。",
+    "seniorModeBtn": "👴 老人模式",
+    "largeTextBtn": "大字模式",
+    "highContrastBtn": "高对比",
+    "reducedMotionBtn": "减少动画",
+    "lockNow": "立即锁定",
+    "authTitleCreate": "创建本地加密档案",
+    "authSubCreate": "所有文字与语音使用 WebCrypto (PBKDF2 + AES-256-GCM) 在浏览器本地加密，不上传服务器、不分析、不联网。",
+    "authTitleUnlock": "解锁本地加密档案",
+    "authSubUnlock": "请输入主密码解密本地档案与加密语音。错误密码无法解密任何文字或音频。",
+    "caregiverNotice": "👴 老人无需记住主密码：本档案建议由家人或照护者协助设置与定期维护；老人日常主要看打印纸卡，或请家人打开只读紧急页即可查看与播放语音。",
+    "masterPwdNotice": "重要提示：主密码不会以任何形式存储。一旦忘记主密码，本地文字与语音密文均无法恢复。请由照护者妥善保管并定期导出加密备份。",
+    "masterPassword": "主密码（至少 6 位，建议 12 位以上）",
+    "confirmPassword": "确认主密码",
+    "createVaultBtn": "创建加密档案",
+    "unlockVaultBtn": "解锁档案",
+    "importBackupBtn": "从加密备份恢复",
+    "wipeDataBtn": "忘记密码：删除全部本地数据（含语音）",
+    "pwdMismatch": "两次输入的主密码不一致。",
+    "pwdTooShort": "主密码长度至少 6 位。",
+    "wrongPassword": "主密码错误或本地密文已损坏，无法解密。",
+    "cryptoUnavailable": "当前浏览器环境不支持 WebCrypto (crypto.subtle)。请使用现代浏览器通过 https://、http://localhost 或本地文件打开。",
+    "savedOk": "已加密保存到本地",
+    "tabDashboard": "仪表盘",
+    "tabEmergency": "紧急卡",
+    "tabContacts": "紧急联系人",
+    "tabMeds": "用药与过敏",
+    "tabVoice": "🎙️ 本地语音",
+    "tabDocs": "证件与保险",
+    "tabAccounts": "账户说明",
+    "tabCare": "照护/宠物/孩子",
+    "tabLetters": "给家人的信",
+    "tabPrintShare": "打印与分享",
+    "tabSettings": "设置",
+    "seniorBanner": "👴 当前已开启“老人模式”：已自动启用大字体、高对比、大按钮与减少动画，并隐藏复杂设置。如需管理账户说明、修改主密码或导入备份，请由家人/照护者关闭老人模式。",
+    "exitSeniorBtn": "关闭老人模式（家人管理）",
+    "lastUpdated": "最后更新时间",
+    "cardStatusComplete": "紧急卡已完整",
+    "cardStatusIncomplete": "紧急卡待完善（建议填姓名、至少1位联系人与关键提醒）",
+    "saveBtn": "加密保存",
+    "addBtn": "新增一项",
+    "removeBtn": "删除",
+    "name": "姓名",
+    "birthDate": "出生日期（可选）",
+    "bloodType": "血型（可选）",
+    "keyReminder": "关键提醒（一句话，如“先联系女儿”“医保卡在书桌第二层抽屉”）",
+    "showOnPrint": "在打印卡中显示以上核心信息",
+    "allergies": "过敏信息",
+    "allergyName": "过敏原",
+    "reaction": "反应症状",
+    "medications": "常用药",
+    "medName": "药名",
+    "dose": "剂量",
+    "frequency": "频率",
+    "note": "备注",
+    "medicalNote": "提示：此处仅用于信息记录，不是医疗/法律建议；语音仅信息记录。",
+    "contactName": "联系人姓名",
+    "relation": "关系",
+    "phone": "电话",
+    "priority": "优先级（1 为最优先）",
+    "idsSection": "证件存放位置",
+    "insuranceSection": "保险信息",
+    "docType": "类型（身份证/医保卡/护照/商业险等）",
+    "provider": "机构/保险公司",
+    "numberHint": "编号提示（仅填后四位或提示，切勿填完整证件号）",
+    "location": "存放位置",
+    "contactInfo": "联系人/客服电话",
+    "accountWarning": "严禁存放明文密码！仅记录“账号在哪里找/联系谁/如何恢复”，避免密码泄露风险。",
+    "serviceName": "服务/平台名",
+    "usernameHint": "用户名提示（如常用邮箱前缀）",
+    "whereToFind": "密码在哪里找 / 找谁（如密码管理器应急访问、纸质备忘存放处）",
+    "recoveryHint": "恢复邮箱/手机号提示（仅后四位）",
+    "familyHandle": "希望紧急时由家人处理该账户",
+    "careWarning": "提示：照护偏好仅记录个人意愿，不具有正式法律效力；如需法律效力请咨询律师签署正式文件。",
+    "carePreferences": "照护偏好（如就医习惯、联系顺序、照护意愿等）",
+    "petsSection": "宠物安排",
+    "petName": "宠物名字/品种",
+    "feeding": "喂食与用药习惯",
+    "vet": "常用兽医/电话",
+    "keyLocation": "备用钥匙存放处",
+    "childrenSection": "孩子安排",
+    "childName": "孩子姓名",
+    "school": "学校/班级",
+    "pickup": "接送安排与授权人",
+    "lettersWarning": "提示：给家人的信 / 时间胶囊仅作情感与事务嘱托，不是具有法律效力的正式遗嘱。",
+    "letterTitle": "标题",
+    "letterContent": "信件内容",
+    "unlockType": "解锁方式",
+    "unlockNow": "立即查看",
+    "unlockDate": "指定日期后",
+    "unlockEvent": "指定事件说明",
+    "unlockValue": "日期或事件说明",
+    "showInReadonly": "允许在只读分享包中显示",
+    "voiceTitle": "本地加密语音说明（推荐 30–60 秒）",
+    "voicePrivacyWarn": "🔒 语音隐私与边界：语音属于敏感个人信息，使用浏览器 MediaRecorder 本地录制后立即用主密钥 AES-256-GCM 加密存入本地 IndexedDB。不上传云端、不转写、不做 AI 训练或分析、不联网。不是医疗/法律建议；语音仅信息记录。",
+    "voiceUnsupported": "当前浏览器不支持 MediaRecorder 录音，或需要在 https:// / localhost 环境下授权麦克风权限。",
+    "voiceMicDenied": "无法访问麦克风，请检查浏览器权限设置。",
+    "voiceSlot_emergencyNote": "紧急留言",
+    "voiceSlotDesc_emergencyNote": "紧急情况第一时间想告诉家人或急救人员的话（如既往史提醒、先联系谁）",
+    "voiceSlot_medicationGuide": "用药说明",
+    "voiceSlotDesc_medicationGuide": "口述早晚吃药习惯、药盒摆放位置、易混淆药物提醒（仅信息记录，非医嘱）",
+    "voiceSlot_itemLocations": "物品位置",
+    "voiceSlotDesc_itemLocations": "口述身份证、医保卡、保单、备用钥匙、现金或存折的具体存放抽屉与柜子",
+    "voiceSlot_messageToFamily": "给家人的话",
+    "voiceSlotDesc_messageToFamily": "留给子女或家人的叮嘱与温暖语音（非法律遗嘱）",
+    "voiceSlot_petsAndChildren": "宠物 / 孩子安排",
+    "voiceSlotDesc_petsAndChildren": "口述宠物喂食习惯、兽医电话、孩子学校接送或紧急托付说明",
+    "voiceStartRec": "🎙️ 开始录音",
+    "voiceReRec": "🎙️ 重新录制",
+    "voiceStopRec": "⏹️ 停止并加密保存",
+    "voicePlay": "🔊 播放语音",
+    "voiceDelete": "🗑️ 删除语音",
+    "voiceDeleteConfirm": "确认删除这条本地加密语音吗？删除后无法恢复。",
+    "voiceRecorded": "已加密保存",
+    "voiceEmpty": "尚未录制",
+    "voiceRecordingNow": "正在录音（最长 60 秒自动停止）",
+    "voiceSavedToast": "语音已通过 AES-256-GCM 加密保存到本地",
+    "voiceDeletedToast": "已删除本地加密语音",
+    "printWallet": "钱包卡（信用卡尺寸 85.6×54mm）",
+    "printFridge": "冰箱卡（A4/A5 大字黑白高对比）",
+    "printEmergency": "急救卡（A4 家庭固定位置完整版）",
+    "printNowBtn": "立即打印当前卡片",
+    "includeAccountsPrint": "打印急救卡时包含“关键账户说明”（默认关闭）",
+    "includeVoiceNoticePrint": "在打印卡上印上“语音说明由家人打开只读包播放”提示（不生成虚假二维码）",
+    "readonlyHintLabel": "在冰箱卡/急救卡底部印上只读包存放提示（可选，切勿写明文口令）",
+    "readonlyHintPlaceholder": "例如：只读档案存于客厅书柜 U 盘，口令为家庭约定词",
+    "exportBackupTitle": "导出 / 导入加密备份文件（由家人/照护者维护）",
+    "exportBackupDesc": "备份文件使用当前主密码通过 AES-256-GCM 加密，可用于换设备恢复或离线归档。",
+    "backupIncludeVoice": "加密备份中包含本地语音",
+    "exportBackupBtn": "下载加密备份 (.json)",
+    "importBackupDashBtn": "导入加密备份 (.json)",
+    "readonlyExportTitle": "导出加密只读 HTML 包（给家人/老人应急查看）",
+    "readonlyExportDesc": "生成完全离线可打开的单文件 HTML。家人输入独立口令即可解密查看与播放语音，只读不可编辑，可直接打印。",
+    "readonlyPassphrase": "只读包独立口令（请与主密码不同，至少 6 位）",
+    "readonlyExpiry": "过期/更新提醒日期（可选）",
+    "readonlyMinimalMode": "👴 老人极简紧急模式（只导出并极简显示：姓名、血型、紧急联系人、过敏、常用药、关键提醒与语音播放按钮）",
+    "readonlyIncludeVoice": "🔊 包含本地语音（将语音一同 AES-GCM 加密嵌入只读 HTML）",
+    "readonlyVoiceSizeWarn": "⚠️ 提示：包含语音会显著增大只读 HTML 文件体积（预计增加约 {size}）。请通过 U 盘或离线方式交付家人，勿上传公网。",
+    "readonlySections": "非极简模式下授权显示的模块：",
+    "exportReadonlyBtn": "生成并下载加密只读 HTML 包",
+    "changePwdTitle": "修改主密码（同步重新加密文字与所有语音）",
+    "oldPwd": "当前主密码",
+    "newPwd": "新主密码（至少 6 位）",
+    "confirmNewPwd": "确认新主密码",
+    "changePwdBtn": "更新主密码并重新加密",
+    "a11yTitle": "老人模式、语言与无障碍设置",
+    "seniorModeToggleLabel": "开启“老人模式”（一键启用大字体、高对比、大按钮、减少动画，并隐藏复杂设置）",
+    "dangerZoneTitle": "危险操作：删除全部本地数据（含全部加密语音）",
+    "dangerZoneDesc": "将永久删除本地 IndexedDB 全部文字密文、语音密文与界面偏好，确保本机无任何残留。",
+    "wipeConfirmText": "确认永久删除本设备上的所有加密文字档案与本地语音吗？此操作无法撤销。",
+    "wipedDone": "已彻底清除所有本地文字与语音数据，无残留。",
+    "threatTitle": "隐私、威胁模型与开源说明",
+    "threatBody": "• 零网络请求、无分析、无广告、无 AI 转写/训练、无云端账号。\n• 老人使用定位：由家人/照护者协助设置与维护，老人日常看纸卡或由家人打开只读页。\n• 防护范围：设备丢失或硬盘被读取时，无主密码无法解密 IndexedDB 中的文字与音频密文；导出备份与只读包均为 AES-256-GCM 密文。\n• 不防护范围：已中木马/键盘记录器的设备、麦克风被恶意软件监听、屏幕偷窥、弱口令爆破或主密码泄露。\n• 免责声明：不是医疗/法律建议；语音仅信息记录。\n• 许可证：MIT License（OpenLifeBinder，纯前端离线可用）。"
+  },
+  "en": {
+    "skipToMain": "Skip to main content",
+    "appTitle": "OpenLifeBinder · Family Emergency & Care Handbook",
+    "globalDisclaimer": "⚠️ Informational tool only — NOT medical/legal advice; voice notes are informational records only. Do NOT store plaintext passwords. All text & audio stay encrypted locally with zero uploads.",
+    "seniorModeBtn": "👴 Senior Mode",
+    "largeTextBtn": "Large Text",
+    "highContrastBtn": "High Contrast",
+    "reducedMotionBtn": "Reduce Motion",
+    "lockNow": "Lock",
+    "authTitleCreate": "Create Local Encrypted Vault",
+    "authSubCreate": "All text and voice notes are encrypted locally via WebCrypto (PBKDF2 + AES-256-GCM). Zero servers, zero uploads, zero network requests.",
+    "authTitleUnlock": "Unlock Local Encrypted Vault",
+    "authSubUnlock": "Enter the master password to decrypt local records and encrypted voice notes. A wrong password cannot decrypt text or audio.",
+    "caregiverNotice": "👴 Seniors do NOT need to remember the master password: family or caregivers set up and maintain this binder. Seniors mainly use printed paper cards or have family open the read-only emergency page.",
+    "masterPwdNotice": "Important: The master password is NEVER stored. If forgotten, encrypted text and voice notes cannot be recovered. Keep regular encrypted backups.",
+    "masterPassword": "Master Password (min 6 chars, 12+ recommended)",
+    "confirmPassword": "Confirm Master Password",
+    "createVaultBtn": "Create Encrypted Vault",
+    "unlockVaultBtn": "Unlock Vault",
+    "importBackupBtn": "Restore from Encrypted Backup",
+    "wipeDataBtn": "Forgot Password: Delete All Local Data (incl. Voice)",
+    "pwdMismatch": "Passwords do not match.",
+    "pwdTooShort": "Password must be at least 6 characters.",
+    "wrongPassword": "Incorrect master password or corrupted ciphertext.",
+    "cryptoUnavailable": "WebCrypto (crypto.subtle) is unavailable. Open via https://, http://localhost, or a modern browser.",
+    "savedOk": "Encrypted and saved locally",
+    "tabDashboard": "Dashboard",
+    "tabEmergency": "Emergency Card",
+    "tabContacts": "Contacts",
+    "tabMeds": "Meds & Allergies",
+    "tabVoice": "🎙️ Local Voice",
+    "tabDocs": "IDs & Insurance",
+    "tabAccounts": "Account Hints",
+    "tabCare": "Care / Pets / Kids",
+    "tabLetters": "Letters",
+    "tabPrintShare": "Print & Share",
+    "tabSettings": "Settings",
+    "seniorBanner": "👴 Senior Mode is ON: Large text, high contrast, oversized buttons, and reduced motion are enabled; complex settings are hidden. Family/caregivers can turn off Senior Mode to manage backups or passwords.",
+    "exitSeniorBtn": "Exit Senior Mode (Caregiver Admin)",
+    "lastUpdated": "Last Updated",
+    "cardStatusComplete": "Emergency Card Complete",
+    "cardStatusIncomplete": "Emergency Card Incomplete (add name, 1+ contact & key reminder)",
+    "saveBtn": "Save Encrypted",
+    "addBtn": "Add Item",
+    "removeBtn": "Remove",
+    "name": "Full Name",
+    "birthDate": "Birth Date (optional)",
+    "bloodType": "Blood Type (optional)",
+    "keyReminder": "Key Reminder (1 sentence, e.g., \"Call daughter first; insurance card in desk drawer #2\")",
+    "showOnPrint": "Show core details on printed cards",
+    "allergies": "Allergies",
+    "allergyName": "Allergen",
+    "reaction": "Reaction",
+    "medications": "Regular Medications",
+    "medName": "Medication",
+    "dose": "Dose",
+    "frequency": "Frequency",
+    "note": "Notes",
+    "medicalNote": "Note: Informational record only. NOT medical/legal advice; voice notes are informational records only.",
+    "contactName": "Contact Name",
+    "relation": "Relationship",
+    "phone": "Phone",
+    "priority": "Priority (1 = highest)",
+    "idsSection": "ID Document Locations",
+    "insuranceSection": "Insurance Policies",
+    "docType": "Type (ID / Health Card / Passport / Policy)",
+    "provider": "Issuer / Insurer",
+    "numberHint": "Number Hint (last 4 digits only — NEVER full ID)",
+    "location": "Where It Is Stored",
+    "contactInfo": "Contact / Hotline",
+    "accountWarning": "NEVER store plaintext passwords! Only record where credentials can be found or whom to contact.",
+    "serviceName": "Service / Platform",
+    "usernameHint": "Username Hint",
+    "whereToFind": "Where to Find Access / Who to Contact",
+    "recoveryHint": "Recovery Email / Phone Hint (last 4 digits)",
+    "familyHandle": "Ask family to handle this account in an emergency",
+    "careWarning": "Note: Care preferences record personal wishes only and are NOT a legally binding advance directive.",
+    "carePreferences": "Care Preferences (hospital preference, contact order, personal wishes)",
+    "petsSection": "Pet Care",
+    "petName": "Pet Name / Species",
+    "feeding": "Feeding & Meds",
+    "vet": "Vet Name & Phone",
+    "keyLocation": "Spare Key Location",
+    "childrenSection": "Children Arrangements",
+    "childName": "Child Name",
+    "school": "School / Class",
+    "pickup": "Pickup Plan & Authorized Adults",
+    "lettersWarning": "Note: Letters / Time Capsules are personal messages only and are NOT a legal will.",
+    "letterTitle": "Title",
+    "letterContent": "Message",
+    "unlockType": "Unlock Mode",
+    "unlockNow": "Immediate",
+    "unlockDate": "After Specific Date",
+    "unlockEvent": "Specific Event Note",
+    "unlockValue": "Date or Event Description",
+    "showInReadonly": "Include in Read-Only Share Package",
+    "voiceTitle": "Local Encrypted Voice Notes (30–60s recommended)",
+    "voicePrivacyWarn": "🔒 Voice Privacy & Boundary: Voice recordings are sensitive personal data. Recorded locally via MediaRecorder and immediately encrypted with AES-256-GCM into local IndexedDB. No cloud upload, no transcription, no AI training, no analytics, zero network calls. NOT medical/legal advice; voice notes are informational records only.",
+    "voiceUnsupported": "MediaRecorder is unavailable in this browser or requires https:// / localhost microphone permission.",
+    "voiceMicDenied": "Microphone access denied. Check browser permissions.",
+    "voiceSlot_emergencyNote": "Emergency Message",
+    "voiceSlotDesc_emergencyNote": "First thing responders or family should hear (key conditions, who to call first)",
+    "voiceSlot_medicationGuide": "Medication Instructions",
+    "voiceSlotDesc_medicationGuide": "Spoken daily routine, pillbox location, look-alike medication notes (informational only, not medical advice)",
+    "voiceSlot_itemLocations": "Item Locations",
+    "voiceSlotDesc_itemLocations": "Where ID cards, health cards, policies, spare keys, or emergency cash are kept",
+    "voiceSlot_messageToFamily": "Message to Family",
+    "voiceSlotDesc_messageToFamily": "Personal note or reassurance for loved ones (NOT a legal will)",
+    "voiceSlot_petsAndChildren": "Pets / Children Care",
+    "voiceSlotDesc_petsAndChildren": "Spoken instructions for feeding pets, vet contact, or school pickup arrangements",
+    "voiceStartRec": "🎙️ Record",
+    "voiceReRec": "🎙️ Re-record",
+    "voiceStopRec": "⏹️ Stop & Encrypt",
+    "voicePlay": "🔊 Play Voice",
+    "voiceDelete": "🗑️ Delete Voice",
+    "voiceDeleteConfirm": "Delete this local encrypted voice note permanently?",
+    "voiceRecorded": "Encrypted locally",
+    "voiceEmpty": "Not recorded",
+    "voiceRecordingNow": "Recording (auto-stops at 60s)",
+    "voiceSavedToast": "Voice note encrypted with AES-256-GCM and saved locally",
+    "voiceDeletedToast": "Local encrypted voice note deleted",
+    "printWallet": "Wallet Card (Credit Card 85.6×54mm)",
+    "printFridge": "Fridge Card (A4/A5 Large High-Contrast)",
+    "printEmergency": "Emergency Sheet (A4 Home Reference)",
+    "printNowBtn": "Print Selected Card",
+    "includeAccountsPrint": "Include Account Hints on Emergency Sheet (off by default)",
+    "includeVoiceNoticePrint": "Print notice: \"Voice notes: family opens the read-only package to play\" (no fake QR service)",
+    "readonlyHintLabel": "Optional Read-Only Package Hint on Fridge/Emergency Card (never print plaintext passcode)",
+    "readonlyHintPlaceholder": "e.g., Read-only HTML on living room USB; passcode is our family code word",
+    "exportBackupTitle": "Export / Import Encrypted Backup (Caregiver Maintenance)",
+    "exportBackupDesc": "Encrypted with your master password (AES-256-GCM) for device transfer or offline archiving.",
+    "backupIncludeVoice": "Include local voice notes in encrypted backup",
+    "exportBackupBtn": "Download Encrypted Backup (.json)",
+    "importBackupDashBtn": "Import Encrypted Backup (.json)",
+    "readonlyExportTitle": "Export Encrypted Read-Only HTML Package",
+    "readonlyExportDesc": "Creates a single offline HTML file. Family enters a separate passcode to view & play voice notes (read-only & printable).",
+    "readonlyPassphrase": "Separate Read-Only Passcode (different from master password, min 6 chars)",
+    "readonlyExpiry": "Review / Expiry Reminder Date (optional)",
+    "readonlyMinimalMode": "👴 Senior Minimalist Emergency Mode (export & show ONLY: Name, Blood Type, Emergency Contacts, Allergies, Medications, Key Reminder & Voice Play buttons)",
+    "readonlyIncludeVoice": "🔊 Include Voice Notes (encrypted inside the offline HTML with AES-GCM)",
+    "readonlyVoiceSizeWarn": "⚠️ Note: Embedding voice increases HTML file size significantly (adds ~{size}). Share offline (e.g., USB) rather than public cloud links.",
+    "readonlySections": "Authorized sections (when not in Minimalist Senior Mode):",
+    "exportReadonlyBtn": "Generate & Download Encrypted Read-Only HTML",
+    "changePwdTitle": "Change Master Password (Re-encrypts Text & All Voice Notes)",
+    "oldPwd": "Current Master Password",
+    "newPwd": "New Master Password (min 6 chars)",
+    "confirmNewPwd": "Confirm New Master Password",
+    "changePwdBtn": "Update Master Password & Re-encrypt",
+    "a11yTitle": "Senior Mode, Language & Accessibility",
+    "seniorModeToggleLabel": "Enable \"Senior Mode\" (large text, high contrast, large buttons, reduced motion, hide complex settings)",
+    "dangerZoneTitle": "Danger Zone: Delete All Local Data (incl. All Voice)",
+    "dangerZoneDesc": "Permanently wipes all local IndexedDB encrypted text, encrypted voice recordings, and UI preferences with zero residue.",
+    "wipeConfirmText": "Permanently delete ALL encrypted text AND local voice notes on this device? This cannot be undone.",
+    "wipedDone": "All local text and voice data permanently deleted with zero residue.",
+    "threatTitle": "Privacy, Threat Model & Open Source",
+    "threatBody": "• Zero network requests, no analytics, no ads, no AI transcription/training, no cloud accounts.\n• Senior usage model: set up and maintained by family/caregivers; seniors rely on paper cards or caregiver-opened read-only view.\n• Protects against: lost/stolen devices and leaked export files (IndexedDB text & voice blobs + exports use AES-256-GCM ciphertext only).\n• Does NOT protect against: malware/keyloggers/mic spyware on an infected device, shoulder surfing, weak passwords, or a stolen master password.\n• Disclaimer: NOT medical/legal advice; voice notes are informational records only.\n• License: MIT License (OpenLifeBinder, pure frontend offline-capable)."
+  }
+};
 
     /* ============================================================
-     * 2. 状态管理与默认数据模型 (JSON Schema v1)
+     * 2. 数据模型与状态管理
      * ============================================================ */
     function createEmptyHandbook(lang) {
       const now = new Date().toISOString();
@@ -859,6 +1025,7 @@
           children: []
         },
         letters: [],
+        voiceMeta: [],
         meta: {
           createdAt: now,
           updatedAt: now,
@@ -869,6 +1036,7 @@
 
     const state = {
       lang: 'zh-CN',
+      seniorMode: false,
       largeText: false,
       highContrast: false,
       reducedMotion: false,
@@ -878,10 +1046,16 @@
       saltBytes: null,
       iterations: PBKDF2_ITERATIONS,
       data: null,
+      voiceIndex: {},        // slot -> { slot, mimeType, durationSec, sizeBytes, recordedAt }
+      voiceAudioUrls: {},    // slot -> active Blob object URL (revoked on lock/delete/re-record/wipe)
+      recording: null,         // { slot, recorder, stream, chunks, startedAt, timerId, elapsedSec }
       activeTab: 'dashboard',
       printMode: 'wallet',
       printIncludeAccounts: false,
-      printReadonlyHint: ''
+      printIncludeVoiceNotice: true,
+      printReadonlyHint: '',
+      roMinimalMode: true,
+      roIncludeVoice: false
     };
 
     function t(key) {
@@ -897,21 +1071,63 @@
         .replace(/'/g, '&#39;');
     }
 
+    function formatBytes(bytes) {
+      const n = Number(bytes) || 0;
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.round(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' + r : r}`;
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    function revokeAllVoiceUrls() {
+      Object.keys(state.voiceAudioUrls).forEach(slot => {
+        try { URL.revokeObjectURL(state.voiceAudioUrls[slot]); } catch (_) {}
+      });
+      state.voiceAudioUrls = {};
+    }
+
+    function stopActiveRecording(discard) {
+      if (!state.recording) return;
+      const rec = state.recording;
+      clearInterval(rec.timerId);
+      if (discard) {
+        rec.discard = true;
+      }
+      try {
+        if (rec.recorder && rec.recorder.state !== 'inactive') rec.recorder.stop();
+      } catch (_) {}
+      try {
+        if (rec.stream) rec.stream.getTracks().forEach(tr => tr.stop());
+      } catch (_) {}
+      if (discard) state.recording = null;
     }
 
     /* ============================================================
-     * 3. 加密模块 (WebCrypto: PBKDF2-SHA256 + AES-256-GCM)
+     * 3. WebCrypto 加密模块 (PBKDF2-SHA256 + AES-256-GCM: JSON & Binary)
      * ============================================================ */
     function bytesToBase64(bytes) {
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
+      const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      const chunkSize = 0x8000;
+      const parts = [];
+      for (let i = 0; i < arr.length; i += chunkSize) {
+        const slice = arr.subarray(i, i + chunkSize);
+        parts.push(String.fromCharCode.apply(null, Array.from(slice)));
+      }
+      return btoa(parts.join(''));
     }
 
     function base64ToBytes(b64) {
@@ -922,10 +1138,9 @@
     }
 
     async function deriveAesKey(password, saltBytes, iterations = PBKDF2_ITERATIONS) {
-      const enc = new TextEncoder();
       const keyMaterial = await crypto.subtle.importKey(
         'raw',
-        enc.encode(password),
+        new TextEncoder().encode(password),
         'PBKDF2',
         false,
         ['deriveKey']
@@ -944,7 +1159,7 @@
       const plaintext = new TextEncoder().encode(JSON.stringify(dataObj));
       const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
       return {
-        format: 'family-care-handbook-encrypted',
+        format: 'openlifebinder-encrypted',
         version: 1,
         kdf: 'PBKDF2-SHA256',
         iterations,
@@ -970,17 +1185,30 @@
       return { data: parsed, key, saltBytes, iterations };
     }
 
+    async function encryptBinaryWithKey(arrayBuffer, key) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, arrayBuffer);
+      return { iv: bytesToBase64(iv), ciphertext: new Uint8Array(cipherBuf) };
+    }
+
+    async function decryptBinaryWithKey(encryptedVoiceRecord, key) {
+      const iv = base64ToBytes(encryptedVoiceRecord.iv);
+      const ct = encryptedVoiceRecord.ciphertext instanceof Uint8Array
+        ? encryptedVoiceRecord.ciphertext
+        : new Uint8Array(encryptedVoiceRecord.ciphertext);
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    }
+
     /* ============================================================
-     * 4. 本地 IndexedDB 密文存储（无残留删除）
+     * 4. IndexedDB 存储（文字密文 + 音频密文，一键无残留清除）
      * ============================================================ */
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
-          }
+          if (!db.objectStoreNames.contains(VAULT_STORE)) db.createObjectStore(VAULT_STORE);
+          if (!db.objectStoreNames.contains(VOICE_STORE)) db.createObjectStore(VOICE_STORE, { keyPath: 'slot' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -990,8 +1218,8 @@
     async function idbGetVault() {
       const db = await openDB();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get(VAULT_KEY);
+        const tx = db.transaction(VAULT_STORE, 'readonly');
+        const req = tx.objectStore(VAULT_STORE).get(VAULT_KEY);
         req.onsuccess = () => { db.close(); resolve(req.result || null); };
         req.onerror = () => { db.close(); reject(req.error); };
       });
@@ -1000,41 +1228,109 @@
     async function idbPutVault(encryptedRecord) {
       const db = await openDB();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(encryptedRecord, VAULT_KEY);
+        const tx = db.transaction(VAULT_STORE, 'readwrite');
+        tx.objectStore(VAULT_STORE).put(encryptedRecord, VAULT_KEY);
         tx.oncomplete = () => { db.close(); resolve(); };
         tx.onerror = () => { db.close(); reject(tx.error); };
       });
     }
 
-    async function wipeAllLocalData() {
-      try { localStorage.removeItem(PREF_KEY); } catch (_) {}
-      try { sessionStorage.clear(); } catch (_) {}
-      await new Promise((resolve, reject) => {
-        const req = indexedDB.deleteDatabase(DB_NAME);
+    async function idbPutVoice(voiceRecord) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VOICE_STORE, 'readwrite');
+        tx.objectStore(VOICE_STORE).put(voiceRecord);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      });
+    }
+
+    async function idbGetVoice(slot) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VOICE_STORE, 'readonly');
+        const req = tx.objectStore(VOICE_STORE).get(slot);
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); reject(req.error); };
+      });
+    }
+
+    async function idbGetAllVoices() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VOICE_STORE, 'readonly');
+        const req = tx.objectStore(VOICE_STORE).getAll();
+        req.onsuccess = () => { db.close(); resolve(req.result || []); };
+        req.onerror = () => { db.close(); reject(req.error); };
+      });
+    }
+
+    async function idbDeleteVoice(slot) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VOICE_STORE, 'readwrite');
+        tx.objectStore(VOICE_STORE).delete(slot);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      });
+    }
+
+    function deleteIdbByName(name) {
+      return new Promise((resolve) => {
+        const req = indexedDB.deleteDatabase(name);
         req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
+        req.onerror = () => resolve();
         req.onblocked = () => resolve();
       });
+    }
+
+    async function wipeAllLocalData() {
+      stopActiveRecording(true);
+      revokeAllVoiceUrls();
+      try { localStorage.removeItem(PREF_KEY); } catch (_) {}
+      try { localStorage.removeItem('fech_ui_prefs_v1'); } catch (_) {}
+      try { sessionStorage.clear(); } catch (_) {}
+      await deleteIdbByName(DB_NAME);
+      await deleteIdbByName(LEGACY_DB_NAME);
       state.hasVault = false;
       state.unlocked = false;
       state.cryptoKey = null;
       state.saltBytes = null;
       state.data = null;
+      state.voiceIndex = {};
       state.activeTab = 'dashboard';
+    }
+
+    async function refreshVoiceIndex() {
+      const all = await idbGetAllVoices();
+      const map = {};
+      all.forEach(v => {
+        map[v.slot] = {
+          slot: v.slot,
+          mimeType: v.mimeType,
+          durationSec: v.durationSec,
+          sizeBytes: v.sizeBytes,
+          recordedAt: v.recordedAt
+        };
+      });
+      state.voiceIndex = map;
+      if (state.data) {
+        state.data.voiceMeta = Object.values(map);
+      }
     }
 
     async function persistCurrentData() {
       if (!state.unlocked || !state.cryptoKey || !state.data) return;
       state.data.meta.updatedAt = new Date().toISOString();
       state.data.meta.language = state.lang;
+      state.data.voiceMeta = Object.values(state.voiceIndex);
       const encrypted = await encryptPayload(state.data, state.cryptoKey, state.saltBytes, state.iterations);
       await idbPutVault(encrypted);
       showToast(t('savedOk'));
     }
 
     /* ============================================================
-     * 5. 界面偏好与无障碍控制
+     * 5. 老人模式与无障碍偏好控制
      * ============================================================ */
     function loadPrefs() {
       try {
@@ -1042,6 +1338,7 @@
         if (raw) {
           const p = JSON.parse(raw);
           if (p.lang === 'en' || p.lang === 'zh-CN') state.lang = p.lang;
+          state.seniorMode = Boolean(p.seniorMode);
           state.largeText = Boolean(p.largeText);
           state.highContrast = Boolean(p.highContrast);
           state.reducedMotion = Boolean(p.reducedMotion);
@@ -1054,6 +1351,7 @@
       try {
         localStorage.setItem(PREF_KEY, JSON.stringify({
           lang: state.lang,
+          seniorMode: state.seniorMode,
           largeText: state.largeText,
           highContrast: state.highContrast,
           reducedMotion: state.reducedMotion
@@ -1063,14 +1361,23 @@
 
     function applyA11y() {
       document.documentElement.lang = state.lang;
-      document.documentElement.dataset.largeText = String(state.largeText);
+      document.documentElement.dataset.seniorMode = String(state.seniorMode);
+      document.documentElement.dataset.largeText = String(state.largeText || state.seniorMode);
       document.documentElement.dataset.highContrast = String(state.highContrast);
-      document.documentElement.dataset.reducedMotion = String(state.reducedMotion);
+      document.documentElement.dataset.reducedMotion = String(state.reducedMotion || state.seniorMode);
 
+      const smBtn = document.getElementById('btn-senior-mode');
       const ltBtn = document.getElementById('btn-large-text');
       const hcBtn = document.getElementById('btn-high-contrast');
-      if (ltBtn) ltBtn.setAttribute('aria-pressed', String(state.largeText));
+      if (smBtn) {
+        smBtn.setAttribute('aria-pressed', String(state.seniorMode));
+        smBtn.className = state.seniorMode ? 'btn-sm btn-primary' : 'btn-sm';
+      }
+      if (ltBtn) ltBtn.setAttribute('aria-pressed', String(state.largeText || state.seniorMode));
       if (hcBtn) hcBtn.setAttribute('aria-pressed', String(state.highContrast));
+
+      const banner = document.getElementById('senior-mode-banner');
+      if (banner) banner.classList.toggle('hidden', !state.seniorMode);
 
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.getAttribute('data-i18n');
@@ -1079,7 +1386,7 @@
     }
 
     /* ============================================================
-     * 6. 紧急卡完整性评估 & 规范化
+     * 6. 数据规范化与完整性校验
      * ============================================================ */
     function normalizeData(raw) {
       const base = createEmptyHandbook(state.lang);
@@ -1095,6 +1402,7 @@
       d.care.pets = Array.isArray(d.care.pets) ? d.care.pets : [];
       d.care.children = Array.isArray(d.care.children) ? d.care.children : [];
       d.letters = Array.isArray(d.letters) ? d.letters : [];
+      d.voiceMeta = Array.isArray(d.voiceMeta) ? d.voiceMeta : [];
       d.meta = Object.assign({}, base.meta, (raw && raw.meta) || {});
       return d;
     }
@@ -1111,10 +1419,20 @@
       return [...(d.profile.emergencyContacts || [])].sort((a, b) => (Number(a.priority) || 99) - (Number(b.priority) || 99));
     }
 
+    function totalVoiceSizeBytes() {
+      return Object.values(state.voiceIndex).reduce((acc, v) => acc + (Number(v.sizeBytes) || 0), 0);
+    }
+
+    function voiceCount() {
+      return Object.keys(state.voiceIndex).length;
+    }
+
     /* ============================================================
-     * 7. 欢迎 / 解锁视图渲染与逻辑
+     * 7. 欢迎 / 解锁页
      * ============================================================ */
     function renderAuthView() {
+      stopActiveRecording(true);
+      revokeAllVoiceUrls();
       document.getElementById('view-auth').classList.remove('hidden');
       document.getElementById('view-app').classList.add('hidden');
       document.getElementById('btn-lock').classList.add('hidden');
@@ -1179,6 +1497,7 @@
           state.saltBytes = salt;
           state.iterations = PBKDF2_ITERATIONS;
           state.data = fresh;
+          await refreshVoiceIndex();
           state.activeTab = 'emergency';
           renderAppView();
           showToast(t('savedOk'));
@@ -1190,6 +1509,7 @@
           state.saltBytes = res.saltBytes;
           state.iterations = res.iterations;
           state.data = normalizeData(res.data);
+          await refreshVoiceIndex();
           state.activeTab = 'dashboard';
           renderAppView();
         }
@@ -1204,28 +1524,38 @@
     }
 
     /* ============================================================
-     * 8. 主界面与各功能模块渲染
+     * 8. 主界面导航（老人模式自动隐藏复杂模块）
      * ============================================================ */
-    const TABS = [
-      { id: 'dashboard', labelKey: 'tabDashboard' },
-      { id: 'emergency', labelKey: 'tabEmergency' },
-      { id: 'contacts', labelKey: 'tabContacts' },
-      { id: 'meds', labelKey: 'tabMeds' },
-      { id: 'docs', labelKey: 'tabDocs' },
-      { id: 'accounts', labelKey: 'tabAccounts' },
-      { id: 'care', labelKey: 'tabCare' },
-      { id: 'letters', labelKey: 'tabLetters' },
-      { id: 'print', labelKey: 'tabPrintShare' },
-      { id: 'settings', labelKey: 'tabSettings' }
+    const ALL_TABS = [
+      { id: 'dashboard', labelKey: 'tabDashboard', seniorVisible: true },
+      { id: 'emergency', labelKey: 'tabEmergency', seniorVisible: true },
+      { id: 'contacts', labelKey: 'tabContacts', seniorVisible: true },
+      { id: 'meds', labelKey: 'tabMeds', seniorVisible: true },
+      { id: 'voice', labelKey: 'tabVoice', seniorVisible: true },
+      { id: 'docs', labelKey: 'tabDocs', seniorVisible: false },
+      { id: 'accounts', labelKey: 'tabAccounts', seniorVisible: false },
+      { id: 'care', labelKey: 'tabCare', seniorVisible: false },
+      { id: 'letters', labelKey: 'tabLetters', seniorVisible: false },
+      { id: 'print', labelKey: 'tabPrintShare', seniorVisible: true },
+      { id: 'settings', labelKey: 'tabSettings', seniorVisible: true }
     ];
+
+    function visibleTabs() {
+      return state.seniorMode ? ALL_TABS.filter(x => x.seniorVisible) : ALL_TABS;
+    }
 
     function renderAppView() {
       document.getElementById('view-auth').classList.add('hidden');
       document.getElementById('view-app').classList.remove('hidden');
       document.getElementById('btn-lock').classList.remove('hidden');
 
+      const tabs = visibleTabs();
+      if (!tabs.some(x => x.id === state.activeTab)) {
+        state.activeTab = 'dashboard';
+      }
+
       const tabNav = document.getElementById('main-tabs');
-      tabNav.innerHTML = TABS.map(tab => `
+      tabNav.innerHTML = tabs.map(tab => `
         <button type="button" role="tab" class="nav-tab" data-tab="${tab.id}"
           aria-selected="${state.activeTab === tab.id ? 'true' : 'false'}">
           ${esc(t(tab.labelKey))}
@@ -1245,6 +1575,7 @@
         case 'emergency': renderEmergencyPanel(container); break;
         case 'contacts': renderContactsPanel(container); break;
         case 'meds': renderMedsPanel(container); break;
+        case 'voice': renderVoicePanel(container); break;
         case 'docs': renderDocsPanel(container); break;
         case 'accounts': renderAccountsPanel(container); break;
         case 'care': renderCarePanel(container); break;
@@ -1258,17 +1589,19 @@
       const d = state.data;
       const complete = isEmergencyCardComplete(d);
       const updated = d.meta.updatedAt ? new Date(d.meta.updatedAt).toLocaleString() : '-';
-      const cards = [
-        { tab: 'emergency', title: t('tabEmergency'), meta: d.profile.name || '—' },
-        { tab: 'contacts', title: t('tabContacts'), meta: `${d.profile.emergencyContacts.length}` },
-        { tab: 'meds', title: t('tabMeds'), meta: `${d.profile.allergies.length} / ${d.profile.medications.length}` },
-        { tab: 'docs', title: t('tabDocs'), meta: `${d.ids.length} / ${d.insurance.length}` },
-        { tab: 'accounts', title: t('tabAccounts'), meta: `${d.accounts.length}` },
-        { tab: 'care', title: t('tabCare'), meta: `${d.care.pets.length} / ${d.care.children.length}` },
-        { tab: 'letters', title: t('tabLetters'), meta: `${d.letters.length}` },
-        { tab: 'print', title: t('tabPrintShare'), meta: '3 Cards + HTML' },
-        { tab: 'settings', title: t('tabSettings'), meta: 'AES-256-GCM' }
+      const allCards = [
+        { tab: 'emergency', title: t('tabEmergency'), meta: d.profile.name || '—', seniorVisible: true },
+        { tab: 'contacts', title: t('tabContacts'), meta: `${d.profile.emergencyContacts.length}`, seniorVisible: true },
+        { tab: 'meds', title: t('tabMeds'), meta: `${d.profile.allergies.length} / ${d.profile.medications.length}`, seniorVisible: true },
+        { tab: 'voice', title: t('tabVoice'), meta: `${voiceCount()} / ${VOICE_SLOTS.length}`, seniorVisible: true },
+        { tab: 'docs', title: t('tabDocs'), meta: `${d.ids.length} / ${d.insurance.length}`, seniorVisible: false },
+        { tab: 'accounts', title: t('tabAccounts'), meta: `${d.accounts.length}`, seniorVisible: false },
+        { tab: 'care', title: t('tabCare'), meta: `${d.care.pets.length} / ${d.care.children.length}`, seniorVisible: false },
+        { tab: 'letters', title: t('tabLetters'), meta: `${d.letters.length}`, seniorVisible: false },
+        { tab: 'print', title: t('tabPrintShare'), meta: '3 Cards + HTML', seniorVisible: true },
+        { tab: 'settings', title: t('tabSettings'), meta: state.seniorMode ? '👴' : 'AES-256-GCM', seniorVisible: true }
       ];
+      const cards = state.seniorMode ? allCards.filter(c => c.seniorVisible) : allCards;
 
       el.innerHTML = `
         <div class="card">
@@ -1334,9 +1667,10 @@
             <input id="p-show-print" type="checkbox" ${p.showOnPrint !== false ? 'checked' : ''} />
             <span>${esc(t('showOnPrint'))}</span>
           </label>
-          <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1rem;">
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1rem;">
             <button type="button" id="jump-contacts">${esc(t('tabContacts'))} (${p.emergencyContacts.length})</button>
             <button type="button" id="jump-meds">${esc(t('tabMeds'))} (${p.allergies.length + p.medications.length})</button>
+            <button type="button" id="jump-voice">${esc(t('tabVoice'))} (${voiceCount()})</button>
             <button type="button" class="btn-accent" id="jump-print">${esc(t('tabPrintShare'))}</button>
           </div>
         </div>
@@ -1353,6 +1687,7 @@
       document.getElementById('save-emergency').addEventListener('click', saveFn);
       document.getElementById('jump-contacts').addEventListener('click', async () => { await saveFn(); state.activeTab = 'contacts'; renderAppView(); });
       document.getElementById('jump-meds').addEventListener('click', async () => { await saveFn(); state.activeTab = 'meds'; renderAppView(); });
+      document.getElementById('jump-voice').addEventListener('click', async () => { await saveFn(); state.activeTab = 'voice'; renderAppView(); });
       document.getElementById('jump-print').addEventListener('click', async () => { await saveFn(); state.activeTab = 'print'; renderAppView(); });
     }
 
@@ -1361,7 +1696,7 @@
         <div class="card">
           <div class="card-header">
             <h2>${esc(title)}</h2>
-            <div style="display:flex; gap:0.5rem;">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
               <button type="button" id="list-add-btn">+ ${esc(t('addBtn'))}</button>
               <button type="button" class="btn-primary" id="list-save-btn">${esc(t('saveBtn'))}</button>
             </div>
@@ -1485,6 +1820,214 @@
       });
     }
 
+    /* ============================================================
+     * 9. 本地加密语音模块 (MediaRecorder + AES-256-GCM + IndexedDB)
+     * ============================================================ */
+    function pickSupportedAudioMime() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+      for (const mime of candidates) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mime)) return mime;
+      }
+      return '';
+    }
+
+    async function startVoiceRecording(slot, panelEl) {
+      if (state.recording) {
+        stopActiveRecording(false);
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showToast(t('voiceUnsupported'));
+        return;
+      }
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (_) {
+        showToast(t('voiceMicDenied'));
+        return;
+      }
+
+      const mimeType = pickSupportedAudioMime();
+      const options = mimeType ? { mimeType, audioBitsPerSecond: 32000 } : {};
+      let recorder;
+      try {
+        recorder = new MediaRecorder(stream, options);
+      } catch (_) {
+        recorder = new MediaRecorder(stream);
+      }
+
+      const recState = {
+        slot,
+        recorder,
+        stream,
+        chunks: [],
+        startedAt: Date.now(),
+        elapsedSec: 0,
+        discard: false,
+        timerId: null
+      };
+      state.recording = recState;
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recState.chunks.push(ev.data);
+      };
+
+      recorder.onstop = async () => {
+        clearInterval(recState.timerId);
+        try { stream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
+        state.recording = null;
+
+        if (recState.discard || !state.unlocked || !state.cryptoKey || recState.chunks.length === 0) {
+          if (state.activeTab === 'voice') renderVoicePanel(panelEl);
+          return;
+        }
+
+        const finalMime = recorder.mimeType || mimeType || 'audio/webm';
+        const blob = new Blob(recState.chunks, { type: finalMime });
+        const durationSec = Math.max(1, Math.min(MAX_VOICE_SECONDS, Math.round((Date.now() - recState.startedAt) / 1000)));
+        const rawBuf = await blob.arrayBuffer();
+        const enc = await encryptBinaryWithKey(rawBuf, state.cryptoKey);
+
+        const record = {
+          slot,
+          mimeType: finalMime,
+          durationSec,
+          sizeBytes: rawBuf.byteLength,
+          recordedAt: new Date().toISOString(),
+          iv: enc.iv,
+          ciphertext: enc.ciphertext
+        };
+
+        await idbPutVoice(record);
+        if (state.voiceAudioUrls[slot]) {
+          try { URL.revokeObjectURL(state.voiceAudioUrls[slot]); } catch (_) {}
+          delete state.voiceAudioUrls[slot];
+        }
+        await refreshVoiceIndex();
+        await persistCurrentData();
+        showToast(t('voiceSavedToast'));
+        if (state.activeTab === 'voice') renderVoicePanel(panelEl);
+      };
+
+      recorder.start(250);
+      recState.timerId = setInterval(() => {
+        recState.elapsedSec = Math.floor((Date.now() - recState.startedAt) / 1000);
+        const timerEl = document.getElementById('rec-timer-' + slot);
+        if (timerEl) timerEl.textContent = `${formatDuration(recState.elapsedSec)} / 1:00`;
+        if (recState.elapsedSec >= MAX_VOICE_SECONDS) {
+          stopActiveRecording(false);
+        }
+      }, 300);
+
+      renderVoicePanel(panelEl);
+    }
+
+    async function playDecryptedVoice(slot, panelEl) {
+      try {
+        const rec = await idbGetVoice(slot);
+        if (!rec || !state.cryptoKey) return;
+        const plainBuf = await decryptBinaryWithKey(rec, state.cryptoKey);
+        if (state.voiceAudioUrls[slot]) {
+          try { URL.revokeObjectURL(state.voiceAudioUrls[slot]); } catch (_) {}
+        }
+        const blob = new Blob([plainBuf], { type: rec.mimeType || 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        state.voiceAudioUrls[slot] = url;
+
+        const audioSlot = panelEl.querySelector('#audio-wrap-' + slot);
+        if (audioSlot) {
+          audioSlot.innerHTML = '';
+          const audio = document.createElement('audio');
+          audio.controls = true;
+          audio.autoplay = true;
+          audio.className = 'voice-audio';
+          audio.src = url;
+          audioSlot.appendChild(audio);
+        }
+      } catch (_) {
+        showToast(t('wrongPassword'));
+      }
+    }
+
+    async function deleteVoiceSlot(slot, panelEl) {
+      if (!confirm(t('voiceDeleteConfirm'))) return;
+      if (state.voiceAudioUrls[slot]) {
+        try { URL.revokeObjectURL(state.voiceAudioUrls[slot]); } catch (_) {}
+        delete state.voiceAudioUrls[slot];
+      }
+      await idbDeleteVoice(slot);
+      await refreshVoiceIndex();
+      await persistCurrentData();
+      showToast(t('voiceDeletedToast'));
+      renderVoicePanel(panelEl);
+    }
+
+    function renderVoicePanel(el) {
+      const supported = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h2>${esc(t('voiceTitle'))}</h2>
+            <span class="badge badge-ok">${voiceCount()} / ${VOICE_SLOTS.length} (${esc(formatBytes(totalVoiceSizeBytes()))})</span>
+          </div>
+          <div class="alert alert-warn">${esc(t('voicePrivacyWarn'))}</div>
+          ${!supported ? `<div class="alert alert-danger">${esc(t('voiceUnsupported'))}</div>` : ''}
+          <div>
+            ${VOICE_SLOTS.map(slot => {
+              const meta = state.voiceIndex[slot];
+              const isRecThis = state.recording && state.recording.slot === slot;
+              const isRecOther = state.recording && state.recording.slot !== slot;
+              return `
+                <div class="voice-slot-card">
+                  <div class="item-box-head">
+                    <div>
+                      <strong style="font-size:1.08em;">${esc(t('voiceSlot_' + slot))}</strong>
+                      <div class="muted">${esc(t('voiceSlotDesc_' + slot))}</div>
+                    </div>
+                    ${isRecThis
+                      ? `<span class="badge badge-rec">● ${esc(t('voiceRecordingNow'))} <span id="rec-timer-${slot}">${formatDuration(state.recording.elapsedSec)} / 1:00</span></span>`
+                      : (meta
+                        ? `<span class="badge badge-ok">${esc(t('voiceRecorded'))} · ${formatDuration(meta.durationSec)} · ${esc(formatBytes(meta.sizeBytes))}</span>`
+                        : `<span class="badge badge-warn">${esc(t('voiceEmpty'))}</span>`)
+                    }
+                  </div>
+                  <div class="voice-controls">
+                    ${isRecThis
+                      ? `<button type="button" class="btn-danger" data-vstop="${slot}">${esc(t('voiceStopRec'))}</button>`
+                      : `<button type="button" class="btn-primary" data-vrec="${slot}" ${(!supported || isRecOther) ? 'disabled' : ''}>${esc(meta ? t('voiceReRec') : t('voiceStartRec'))}</button>`
+                    }
+                    ${meta && !isRecThis ? `
+                      <button type="button" class="btn-accent" data-vplay="${slot}">${esc(t('voicePlay'))} (${formatDuration(meta.durationSec)})</button>
+                      <button type="button" class="btn-danger" data-vdel="${slot}">${esc(t('voiceDelete'))}</button>
+                    ` : ''}
+                  </div>
+                  <div id="audio-wrap-${slot}"></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      el.querySelectorAll('[data-vrec]').forEach(btn => {
+        btn.addEventListener('click', () => startVoiceRecording(btn.dataset.vrec, el));
+      });
+      el.querySelectorAll('[data-vstop]').forEach(btn => {
+        btn.addEventListener('click', () => stopActiveRecording(false));
+      });
+      el.querySelectorAll('[data-vplay]').forEach(btn => {
+        btn.addEventListener('click', () => playDecryptedVoice(btn.dataset.vplay, el));
+      });
+      el.querySelectorAll('[data-vdel]').forEach(btn => {
+        btn.addEventListener('click', () => deleteVoiceSlot(btn.dataset.vdel, el));
+      });
+    }
+
+    /* ============================================================
+     * 10. 证件/保险、账户、照护、信件面板
+     * ============================================================ */
     function renderDocsPanel(el) {
       el.innerHTML = `<div id="ids-slot"></div><div id="ins-slot"></div>`;
       renderListEditor(el.querySelector('#ids-slot'), {
@@ -1630,7 +2173,7 @@
     }
 
     /* ============================================================
-     * 9. 打印三张卡 & 导出加密备份 / 加密只读 HTML 包
+     * 11. 打印三张卡 & 导出加密备份 / 加密只读 HTML 包（含可选语音）
      * ============================================================ */
     function buildPrintCardHTML() {
       const d = state.data;
@@ -1639,8 +2182,11 @@
       const isZh = state.lang === 'zh-CN';
       const dateStr = new Date().toLocaleDateString();
       const disclaimer = isZh
-        ? '仅作紧急信息参考，非医疗/法律建议；不含明文密码'
-        : 'Informational only — NOT medical/legal advice; no plaintext passwords';
+        ? '仅作紧急信息参考，不是医疗/法律建议；语音仅信息记录；不含明文密码'
+        : 'Informational only — NOT medical/legal advice; voice is informational only; no passwords';
+      const voiceLine = isZh
+        ? '🔊 语音说明由家人打开加密只读包播放（纸卡不印声音，无在线二维码）'
+        : '🔊 Voice notes: family opens the encrypted read-only package to play (no online QR service)';
 
       const allergyText = p.allergies.length
         ? p.allergies.map(a => `${a.name}${a.reaction ? `(${a.reaction})` : ''}`).join('；')
@@ -1664,7 +2210,7 @@
                   ${contacts.slice(0, 3).map(c => `<li>• ${esc(c.name)} (${esc(c.relation)}): <strong>${esc(c.phone)}</strong></li>`).join('') || '<li>—</li>'}
                 </ul>
               </div>
-              <p style="font-size:7pt; border-top:0.5pt solid #000; padding-top:1mm;">${esc(disclaimer)}</p>
+              <p style="font-size:6.8pt; border-top:0.5pt solid #000; padding-top:1mm;">${esc(disclaimer)}</p>
             </div>
             <div class="wallet-card">
               <div>
@@ -1672,8 +2218,9 @@
                 <p><strong>${isZh ? '过敏' : 'Allergies'}:</strong> ${esc(allergyText)}</p>
                 <p><strong>${isZh ? '常用药' : 'Meds'}:</strong> ${esc(medText)}</p>
                 <p><strong>${isZh ? '关键提醒' : 'Key Note'}:</strong> ${esc(p.keyReminder || '—')}</p>
+                ${state.printIncludeVoiceNotice ? `<p style="font-size:7pt;"><strong>${esc(voiceLine)}</strong></p>` : ''}
               </div>
-              <p style="font-size:7pt; border-top:0.5pt solid #000; padding-top:1mm;">${esc(state.printReadonlyHint || disclaimer)}</p>
+              <p style="font-size:6.8pt; border-top:0.5pt solid #000; padding-top:1mm;">${esc(state.printReadonlyHint || disclaimer)}</p>
             </div>
           </div>
         `;
@@ -1702,6 +2249,7 @@
             <div class="fridge-box">
               <strong>${isZh ? '📌 关键提醒' : '📌 KEY REMINDER'}:</strong> ${esc(p.keyReminder || '—')}
             </div>
+            ${state.printIncludeVoiceNotice ? `<div class="fridge-box"><strong>${esc(voiceLine)}</strong></div>` : ''}
             ${state.printReadonlyHint ? `<div class="fridge-box"><strong>${isZh ? '🔒 只读电子档案提示' : '🔒 READ-ONLY ARCHIVE HINT'}:</strong> ${esc(state.printReadonlyHint)}</div>` : ''}
             <div class="print-footer">
               <span>${esc(disclaimer)}</span>
@@ -1713,11 +2261,12 @@
 
       return `
         <div class="print-sheet emergency-sheet">
-          <h2>${isZh ? '家庭应急与照护说明书（A4 急救完整版）' : 'Family Emergency & Care Sheet (A4)'}</h2>
+          <h2>${isZh ? 'OpenLifeBinder 家庭应急与照护说明书（A4 急救完整版）' : 'OpenLifeBinder Family Emergency & Care Sheet (A4)'}</h2>
           <div class="emergency-section">
             <h3>1. ${isZh ? '基础信息与关键提醒' : 'Core Profile & Key Reminder'}</h3>
             <p><strong>${isZh ? '姓名' : 'Name'}:</strong> ${esc(p.name || '—')} | <strong>${isZh ? '出生日期' : 'DOB'}:</strong> ${esc(p.birthDate || '—')} | <strong>${isZh ? '血型' : 'Blood'}:</strong> ${esc(p.bloodType || '—')}</p>
             <p><strong>${isZh ? '关键提醒' : 'Key Reminder'}:</strong> ${esc(p.keyReminder || '—')}</p>
+            ${state.printIncludeVoiceNotice ? `<p><strong>${esc(voiceLine)}</strong></p>` : ''}
           </div>
 
           <div class="emergency-section">
@@ -1731,7 +2280,7 @@
           </div>
 
           <div class="emergency-section">
-            <h3>3. ${isZh ? '过敏与常用药（仅个人记录，非医疗建议）' : 'Allergies & Medications (Not Medical Advice)'}</h3>
+            <h3>3. ${isZh ? '过敏与常用药（仅信息记录，不是医疗建议）' : 'Allergies & Medications (Not Medical Advice)'}</h3>
             <p><strong>${isZh ? '过敏' : 'Allergies'}:</strong> ${esc(allergyText)}</p>
             <p><strong>${isZh ? '常用药' : 'Medications'}:</strong> ${esc(medText)}</p>
           </div>
@@ -1789,59 +2338,111 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function buildReadOnlyStandaloneHtml(encryptedBundle, expiryReminder) {
-      const bundleJson = JSON.stringify(encryptedBundle).replace(/</g, '\\u003c');
-      const expirySafe = esc(expiryReminder || '');
-      const openScript = '<' + 'script>';
-      const closeScript = '<' + '/script>';
+    async function collectDecryptedVoicesForExport() {
+      const records = await idbGetAllVoices();
+      const out = [];
+      for (const rec of records) {
+        const plainBuf = await decryptBinaryWithKey(rec, state.cryptoKey);
+        out.push({
+          slot: rec.slot,
+          mimeType: rec.mimeType,
+          durationSec: rec.durationSec,
+          sizeBytes: rec.sizeBytes,
+          recordedAt: rec.recordedAt,
+          audioBase64: bytesToBase64(new Uint8Array(plainBuf))
+        });
+      }
+      out.sort((a, b) => VOICE_SLOTS.indexOf(a.slot) - VOICE_SLOTS.indexOf(b.slot));
+      return out;
+    }
 
-      return `<!DOCTYPE html>
-<html lang="zh-CN">
+    function buildReadOnlyStandaloneHtml(encryptedBundle, expiryReminder, minimalDefault) {
+  const bundleJson = JSON.stringify(encryptedBundle).replace(/</g, '\\u003c');
+  const expirySafe = esc(expiryReminder || '');
+  const isMin = Boolean(minimalDefault);
+  const openScript = '<' + 'script>';
+  const closeScript = '<' + '/script>';
+
+  return `<!DOCTYPE html>
+<html lang="zh-CN" data-senior="${isMin ? 'true' : 'false'}">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>家庭应急只读档案 | Read-Only Emergency Package</title>
+<title>OpenLifeBinder · 家庭应急只读页 | Read-Only Emergency View</title>
 <style>
-  :root { --bg:#f4f6f9; --card:#fff; --text:#111827; --border:#cbd5e1; --primary:#1e3a5f; --warn-bg:#fffbeb; --warn:#92400e; --fs:16px; }
-  html[data-large="true"] { --fs:20px; }
-  html[data-hc="true"] { --bg:#000; --card:#0a0a0a; --text:#fff; --border:#fff; --primary:#ffd60a; --warn-bg:#241b00; --warn:#fde047; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-size:var(--fs); line-height:1.6; background:var(--bg); color:var(--text); }
-  .banner { background:var(--warn-bg); color:var(--warn); padding:0.6rem 1rem; text-align:center; font-weight:700; border-bottom:1px solid var(--border); }
-  .wrap { max-width:900px; margin:1.25rem auto 3rem; padding:0 1rem; }
-  .card { background:var(--card); border:1.5px solid var(--border); border-radius:10px; padding:1.25rem; margin-bottom:1rem; }
-  .bar { display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:space-between; align-items:center; margin-bottom:1rem; }
-  button { padding:0.5rem 0.9rem; border-radius:8px; border:1.5px solid var(--border); background:var(--card); color:var(--text); font-weight:600; cursor:pointer; font-size:0.95rem; }
+  :root {
+    --bg:#f4f6f9; --card:#fff; --text:#111827; --muted:#374151;
+    --border:#94a3b8; --primary:#1e3a5f; --accent:#0f766e;
+    --warn-bg:#fffbeb; --warn:#92400e; --danger:#991b1b; --danger-bg:#fee2e2;
+    --fs:17px; --btn-h:48px;
+  }
+  html[data-senior="true"] {
+    --bg:#ffffff; --card:#ffffff; --text:#000000; --muted:#111827;
+    --border:#000000; --primary:#0b2545; --accent:#065f46;
+    --warn-bg:#fef3c7; --warn:#78350f;
+    --fs:22px; --btn-h:60px;
+  }
+  html[data-hc="true"] {
+    --bg:#000; --card:#0a0a0a; --text:#fff; --muted:#f3f4f6;
+    --border:#fff; --primary:#ffd60a; --accent:#38bdf8;
+    --warn-bg:#241b00; --warn:#fde047; --danger:#ff6b6b; --danger-bg:#2a0a0a;
+  }
+  *, *::before, *::after { box-sizing:border-box; animation:none !important; transition:none !important; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-size:var(--fs); line-height:1.65; background:var(--bg); color:var(--text); }
+  .banner { background:var(--warn-bg); color:var(--warn); padding:0.75rem 1rem; text-align:center; font-weight:800; border-bottom:2px solid var(--border); }
+  .wrap { max-width:920px; margin:1.2rem auto 3rem; padding:0 1rem; }
+  .card { background:var(--card); border:2.5px solid var(--border); border-radius:12px; padding:1.25rem; margin-bottom:1.1rem; }
+  .bar { display:flex; flex-wrap:wrap; gap:0.55rem; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+  button, a.call-btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:0.45rem;
+    min-height:var(--btn-h); padding:0.65rem 1.15rem; border-radius:10px;
+    border:2px solid var(--border); background:var(--card); color:var(--text);
+    font-weight:800; cursor:pointer; font-size:0.98rem; text-decoration:none;
+  }
   .btn-primary { background:var(--primary); color:#fff; border-color:var(--primary); }
-  html[data-hc="true"] .btn-primary { color:#000; }
-  input[type="password"] { width:100%; max-width:360px; padding:0.6rem; font-size:1rem; border:1.5px solid var(--border); border-radius:8px; background:var(--card); color:var(--text); }
+  .btn-accent { background:var(--accent); color:#fff; border-color:var(--accent); }
+  html[data-hc="true"] .btn-primary, html[data-hc="true"] .btn-accent { color:#000; }
+  input[type="password"] {
+    width:100%; max-width:420px; min-height:var(--btn-h); padding:0.65rem 0.85rem;
+    font-size:1.05rem; border:2px solid var(--border); border-radius:10px;
+    background:var(--card); color:var(--text);
+  }
+  .hero-name { font-size:1.75em; font-weight:900; margin:0 0 0.4rem; }
+  .blood-badge { display:inline-block; padding:0.2rem 0.8rem; border:2.5px solid var(--danger); background:var(--danger-bg); color:var(--danger); border-radius:999px; font-weight:900; margin-left:0.5rem; font-size:0.9em; }
+  .reminder-box { background:var(--warn-bg); color:var(--warn); border:2.5px solid var(--warn); border-radius:10px; padding:0.9rem 1rem; font-weight:800; margin-top:0.6rem; }
+  .contact-row { border:2px solid var(--border); border-radius:10px; padding:0.85rem 1rem; margin-bottom:0.7rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.6rem; }
+  .voice-item { border:2px solid var(--border); border-radius:10px; padding:0.95rem 1rem; margin-bottom:0.8rem; }
+  .voice-item audio { width:100%; margin-top:0.6rem; min-height:46px; }
   table { width:100%; border-collapse:collapse; margin-top:0.5rem; }
-  th, td { border:1px solid var(--border); padding:0.45rem 0.6rem; text-align:left; vertical-align:top; }
+  th, td { border:1.5px solid var(--border); padding:0.5rem 0.65rem; text-align:left; vertical-align:top; }
   .hidden { display:none !important; }
-  .err { color:#b91c1c; font-weight:700; margin-top:0.5rem; }
-  .letter-box { border:1px solid var(--border); padding:0.85rem; border-radius:8px; margin-bottom:0.75rem; white-space:pre-wrap; }
-  @media print { .no-print { display:none !important; } body { background:#fff !important; color:#000 !important; } .card { border:1pt solid #000; } }
+  .err { color:#b91c1c; font-weight:800; margin-top:0.6rem; }
+  .letter-box { border:2px solid var(--border); padding:0.9rem; border-radius:10px; margin-bottom:0.8rem; white-space:pre-wrap; }
+  @media print { .no-print { display:none !important; } body { background:#fff !important; color:#000 !important; font-size:12pt !important; } .card { border:1.5pt solid #000; } }
 </style>
 </head>
 <body>
-  <div class="banner">⚠️ 只读应急档案（不可编辑）：仅供参考，不是医疗诊断/治疗建议，也不是法律文件或正式遗嘱。 | Read-Only Emergency Archive: NOT medical or legal advice.</div>
+  <div class="banner">⚠️ OpenLifeBinder 只读应急页（不可编辑）：不是医疗/法律建议；语音仅信息记录。 | Read-Only Emergency View: NOT medical/legal advice; voice notes are informational records only.</div>
   <div class="wrap">
     <div class="bar no-print">
-      <strong>🔒 家庭应急只读包 / Read-Only Package</strong>
-      <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-        <button type="button" id="ro-large">大字 / Large</button>
+      <strong>🔒 OpenLifeBinder 只读紧急档案</strong>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" id="ro-senior">👴 老人大字 / Senior</button>
         <button type="button" id="ro-hc">高对比 / Contrast</button>
-        <button type="button" id="ro-print" class="btn-primary hidden">打印 / Print</button>
+        <button type="button" id="ro-print" class="btn-primary hidden">🖨️ 打印 / Print</button>
       </div>
     </div>
 
     <div id="ro-unlock" class="card no-print">
-      <h1 style="margin-top:0;">输入口令查看只读档案 / Enter Passcode</h1>
-      ${expirySafe ? `<p><strong>更新提醒日期 / Review Date:</strong> ${expirySafe}</p>` : ''}
-      <p>本文件完全离线解密，不发起任何网络请求，解密后仅可查看和打印，不可修改。</p>
+      <h1 style="margin-top:0;">输入只读口令查看档案 / Enter Passcode</h1>
+      <p><strong>👴 老人无需记密码：</strong>请由家人或照护者输入约定口令打开；本文件完全离线解密，不联网、不上传，解密后仅可查看、播放语音与打印，不可编辑。</p>
+      ${expirySafe ? `<p><strong>建议更新提醒日期 / Review Date:</strong> ${expirySafe}</p>` : ''}
       <form id="ro-form">
-        <label for="ro-pwd" style="display:block;font-weight:700;margin-bottom:0.4rem;">只读口令 / Passcode</label>
-        <input id="ro-pwd" type="password" required autocomplete="off" />
-        <button type="submit" class="btn-primary" style="margin-left:0.5rem;">解密查看 / Decrypt</button>
+        <label for="ro-pwd" style="display:block;font-weight:800;margin-bottom:0.45rem;">只读口令 / Passcode</label>
+        <div style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+          <input id="ro-pwd" type="password" required autocomplete="off" />
+          <button type="submit" class="btn-primary">🔓 解密查看 / Unlock</button>
+        </div>
         <div id="ro-err" class="err hidden" role="alert"></div>
       </form>
     </div>
@@ -1852,12 +2453,27 @@ ${openScript}
 (() => {
   'use strict';
   const ENCRYPTED_BUNDLE = ${bundleJson};
+  const VOICE_LABELS = {
+    emergencyNote: '紧急留言 / Emergency Message',
+    medicationGuide: '用药说明 / Medication Instructions',
+    itemLocations: '物品位置 / Item Locations',
+    messageToFamily: '给家人的话 / Message to Family',
+    petsAndChildren: '宠物与孩子安排 / Pets & Children'
+  };
+  const activeAudioUrls = [];
 
   function b64ToBytes(b64) {
     const bin = atob(b64);
     const out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
+  }
+
+  function fmtDur(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ':' + (r < 10 ? '0' + r : r);
   }
 
   function el(tag, text, cls) {
@@ -1875,7 +2491,7 @@ ${openScript}
   }
 
   function addTable(parent, headers, rows) {
-    if (!rows || !rows.length) { parent.appendChild(el('p', '—')); return; }
+    if (!rows || !rows.length) { parent.appendChild(el('p', '无记录 / None')); return; }
     const tbl = document.createElement('table');
     const thead = document.createElement('thead');
     const trh = document.createElement('tr');
@@ -1893,102 +2509,180 @@ ${openScript}
   }
 
   function renderReadOnly(data) {
+    activeAudioUrls.forEach(u => URL.revokeObjectURL(u));
+    activeAudioUrls.length = 0;
     const root = document.getElementById('ro-content');
     root.textContent = '';
 
+    // 1. Minimalist Core Profile (Name, Blood Type, Key Reminder)
     if (data.profile) {
       const p = data.profile;
-      const s = addSection(root, '1. 紧急卡 / Emergency Card');
-      s.appendChild(el('p', '姓名 / Name: ' + (p.name || '—') + ' | 出生日期 / DOB: ' + (p.birthDate || '—') + ' | 血型 / Blood: ' + (p.bloodType || '—')));
-      s.appendChild(el('p', '关键提醒 / Key Reminder: ' + (p.keyReminder || '—')));
+      const s = addSection(root, '1. 紧急核心信息 / Emergency Summary');
+      const hero = el('div', null, 'hero-name');
+      hero.appendChild(el('span', p.name || '未填姓名 / Unnamed'));
+      if (p.bloodType) {
+        hero.appendChild(el('span', '血型 / Blood: ' + p.bloodType, 'blood-badge'));
+      }
+      s.appendChild(hero);
+      if (p.birthDate) s.appendChild(el('p', '出生日期 / DOB: ' + p.birthDate));
+      const rem = el('div', '📌 关键提醒 / Key Reminder: ' + (p.keyReminder || '—'), 'reminder-box');
+      s.appendChild(rem);
     }
 
+    // 2. Emergency Contacts with one-tap tel: buttons
     if (data.emergencyContacts) {
       const s = addSection(root, '2. 紧急联系人 / Emergency Contacts');
-      addTable(s, ['优先级 / Priority', '姓名 / Name', '关系 / Relation', '电话 / Phone', '备注 / Note'],
-        data.emergencyContacts.map(c => [c.priority, c.name, c.relation, c.phone, c.note]));
+      if (!data.emergencyContacts.length) {
+        s.appendChild(el('p', '无记录 / None'));
+      } else {
+        data.emergencyContacts.forEach((c, idx) => {
+          const row = el('div', null, 'contact-row');
+          const info = el('div');
+          info.appendChild(el('strong', '#' + (c.priority || idx + 1) + ' ' + (c.name || '—') + (c.relation ? '（' + c.relation + '）' : '')));
+          if (c.note) info.appendChild(el('div', c.note));
+          row.appendChild(info);
+          if (c.phone) {
+            const callLink = el('a', '📞 ' + c.phone, 'call-btn btn-primary');
+            callLink.href = 'tel:' + String(c.phone).replace(/[^0-9+*#]/g, '');
+            row.appendChild(callLink);
+          }
+          s.appendChild(row);
+        });
+      }
     }
 
+    // 3. Allergies & Medications
     if (data.allergies || data.medications) {
-      const s = addSection(root, '3. 过敏与常用药 / Allergies & Medications (非医疗建议 / Not Medical Advice)');
+      const s = addSection(root, '3. 过敏与常用药 / Allergies & Medications');
+      s.appendChild(el('p', '⚠️ 仅信息记录，不是医疗/法律建议。 / Informational only, NOT medical advice.'));
       if (data.allergies) {
-        s.appendChild(el('h3', '过敏 / Allergies'));
+        s.appendChild(el('h3', '⚠️ 过敏史 / Allergies'));
         addTable(s, ['过敏原 / Allergen', '反应 / Reaction', '备注 / Note'], data.allergies.map(a => [a.name, a.reaction, a.note]));
       }
       if (data.medications) {
-        s.appendChild(el('h3', '常用药 / Medications'));
+        s.appendChild(el('h3', '💊 常用药 / Medications'));
         addTable(s, ['药名 / Medication', '剂量 / Dose', '频率 / Frequency', '备注 / Note'], data.medications.map(m => [m.name, m.dose, m.frequency, m.note]));
       }
     }
 
-    if (data.ids || data.insurance) {
-      const s = addSection(root, '4. 证件与保险位置 / IDs & Insurance');
-      if (data.ids) {
-        s.appendChild(el('h3', '证件 / IDs'));
-        addTable(s, ['类型 / Type', '编号提示 / Hint', '存放位置 / Location', '备注 / Note'], data.ids.map(x => [x.type, x.numberHint, x.location, x.note]));
-      }
-      if (data.insurance) {
-        s.appendChild(el('h3', '保险 / Insurance'));
-        addTable(s, ['类型 / Type', '机构 / Provider', '编号提示 / Hint', '存放位置 / Location', '联系 / Contact', '备注 / Note'],
-          data.insurance.map(x => [x.type, x.provider, x.numberHint, x.location, x.contact, x.note]));
-      }
-    }
+    // 4. Local Encrypted Voice Notes (Big Play Buttons, strictly offline)
+    if (data.voiceNotes && data.voiceNotes.length) {
+      const s = addSection(root, '4. 🎙️ 语音说明 / Voice Notes（仅信息记录）');
+      const allAudioEls = [];
+      data.voiceNotes.forEach(v => {
+        const box = el('div', null, 'voice-item');
+        const label = VOICE_LABELS[v.slot] || v.slot;
+        box.appendChild(el('strong', label + '  (' + fmtDur(v.durationSec) + ')'));
+        const bytes = b64ToBytes(v.audioBase64);
+        const blob = new Blob([bytes], { type: v.mimeType || 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        activeAudioUrls.push(url);
 
-    if (data.accounts) {
-      const s = addSection(root, '5. 关键账户说明 / Account Hints (不含明文密码 / No Passwords)');
-      addTable(s, ['服务 / Service', '用户名提示 / User Hint', '去哪里找 / Where to Find', '恢复提示 / Recovery', '备注 / Note'],
-        data.accounts.map(a => [a.service, a.usernameHint, a.whereToFind, a.recoveryHint, a.note]));
-    }
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.preload = 'metadata';
+        audio.src = url;
+        allAudioEls.push(audio);
 
-    if (data.care) {
-      const s = addSection(root, '6. 照护偏好、宠物与孩子 / Care, Pets & Children (非法律文件 / Non-Legal)');
-      s.appendChild(el('p', '照护偏好 / Wishes: ' + (data.care.preferences || '—')));
-      if (data.care.pets && data.care.pets.length) {
-        s.appendChild(el('h3', '宠物 / Pets'));
-        addTable(s, ['名字 / Name', '喂食 / Feeding', '兽医 / Vet', '钥匙位置 / Key'], data.care.pets.map(x => [x.name, x.feeding, x.vet, x.keyLocation]));
-      }
-      if (data.care.children && data.care.children.length) {
-        s.appendChild(el('h3', '孩子 / Children'));
-        addTable(s, ['姓名 / Name', '学校 / School', '联系人 / Contact', '接送 / Pickup'], data.care.children.map(x => [x.name, x.school, x.contact, x.pickup]));
-      }
-    }
-
-    if (data.letters && data.letters.length) {
-      const s = addSection(root, '7. 给家人的信 / Letters (非法律遗嘱 / Not a Legal Will)');
-      const today = new Date().toISOString().slice(0, 10);
-      data.letters.forEach(l => {
-        const box = el('div', null, 'letter-box');
-        box.appendChild(el('h3', l.title || '无标题 / Untitled'));
-        if (l.unlockType === 'date' && l.unlockValue && today < l.unlockValue) {
-          box.appendChild(el('p', '⏳ 设定开启日期 / Scheduled Date: ' + l.unlockValue + '（当前设备日期未到 / Before target date）'));
-          const revealBtn = el('button', '仍需提前查看 / Reveal Anyway');
-          revealBtn.type = 'button';
-          revealBtn.addEventListener('click', () => {
-            revealBtn.remove();
-            box.appendChild(el('div', l.content));
-          });
-          box.appendChild(revealBtn);
-        } else {
-          if (l.unlockType === 'event' && l.unlockValue) {
-            box.appendChild(el('p', '📌 触发说明 / Condition: ' + l.unlockValue));
+        const playBtn = el('button', '🔊 播放语音 / Play (' + fmtDur(v.durationSec) + ')', 'btn-accent no-print');
+        playBtn.type = 'button';
+        playBtn.style.marginTop = '0.55rem';
+        playBtn.style.width = '100%';
+        playBtn.addEventListener('click', () => {
+          if (audio.paused) {
+            allAudioEls.forEach(a => { if (a !== audio) a.pause(); });
+            audio.play().catch(() => {});
+          } else {
+            audio.pause();
           }
-          box.appendChild(el('div', l.content));
-        }
+        });
+        audio.addEventListener('play', () => { playBtn.textContent = '⏸️ 暂停播放 / Pause'; });
+        audio.addEventListener('pause', () => { playBtn.textContent = '🔊 播放语音 / Play (' + fmtDur(v.durationSec) + ')'; });
+        audio.addEventListener('ended', () => { playBtn.textContent = '🔊 播放语音 / Play (' + fmtDur(v.durationSec) + ')'; });
+
+        box.appendChild(playBtn);
+        box.appendChild(audio);
         s.appendChild(box);
       });
     }
 
+    // Optional extra sections (only present if exported in non-minimal mode)
+    if (!data.minimalSeniorView) {
+      if (data.ids || data.insurance) {
+        const s = addSection(root, '证件与保险存放位置 / IDs & Insurance');
+        if (data.ids) {
+          s.appendChild(el('h3', '证件 / IDs'));
+          addTable(s, ['类型 / Type', '编号提示 / Hint', '存放位置 / Location', '备注 / Note'], data.ids.map(x => [x.type, x.numberHint, x.location, x.note]));
+        }
+        if (data.insurance) {
+          s.appendChild(el('h3', '保险 / Insurance'));
+          addTable(s, ['类型 / Type', '机构 / Provider', '编号提示 / Hint', '存放位置 / Location', '联系 / Contact', '备注 / Note'],
+            data.insurance.map(x => [x.type, x.provider, x.numberHint, x.location, x.contact, x.note]));
+        }
+      }
+
+      if (data.accounts) {
+        const s = addSection(root, '关键账户说明 / Account Hints（不含明文密码）');
+        addTable(s, ['服务 / Service', '用户名提示 / User Hint', '去哪里找 / Where to Find', '恢复提示 / Recovery', '备注 / Note'],
+          data.accounts.map(a => [a.service, a.usernameHint, a.whereToFind, a.recoveryHint, a.note]));
+      }
+
+      if (data.care) {
+        const s = addSection(root, '照护偏好、宠物与孩子 / Care, Pets & Children（非法律文件）');
+        s.appendChild(el('p', '照护偏好 / Wishes: ' + (data.care.preferences || '—')));
+        if (data.care.pets && data.care.pets.length) {
+          s.appendChild(el('h3', '宠物 / Pets'));
+          addTable(s, ['名字 / Name', '喂食 / Feeding', '兽医 / Vet', '钥匙位置 / Key'], data.care.pets.map(x => [x.name, x.feeding, x.vet, x.keyLocation]));
+        }
+        if (data.care.children && data.care.children.length) {
+          s.appendChild(el('h3', '孩子 / Children'));
+          addTable(s, ['姓名 / Name', '学校 / School', '联系人 / Contact', '接送 / Pickup'], data.care.children.map(x => [x.name, x.school, x.contact, x.pickup]));
+        }
+      }
+
+      if (data.letters && data.letters.length) {
+        const s = addSection(root, '给家人的信 / Letters（非法律遗嘱）');
+        const today = new Date().toISOString().slice(0, 10);
+        data.letters.forEach(l => {
+          const box = el('div', null, 'letter-box');
+          box.appendChild(el('h3', l.title || '无标题 / Untitled'));
+          if (l.unlockType === 'date' && l.unlockValue && today < l.unlockValue) {
+            box.appendChild(el('p', '⏳ 设定开启日期 / Scheduled Date: ' + l.unlockValue));
+            const revealBtn = el('button', '仍需提前查看 / Reveal Anyway');
+            revealBtn.type = 'button';
+            revealBtn.addEventListener('click', () => {
+              revealBtn.remove();
+              box.appendChild(el('div', l.content));
+            });
+            box.appendChild(revealBtn);
+          } else {
+            if (l.unlockType === 'event' && l.unlockValue) {
+              box.appendChild(el('p', '📌 触发说明 / Condition: ' + l.unlockValue));
+            }
+            box.appendChild(el('div', l.content));
+          }
+          s.appendChild(box);
+        });
+      }
+    }
+
     const meta = addSection(root, '档案信息 / Metadata');
-    meta.appendChild(el('p', '导出时间 / Exported At: ' + (data.exportedAt || '—') + (data.expiryReminder ? ' | 更新提醒 / Review By: ' + data.expiryReminder : '')));
+    meta.appendChild(el('p', '导出时间 / Exported: ' + (data.exportedAt || '—') + (data.expiryReminder ? ' | 更新提醒 / Review By: ' + data.expiryReminder : '')));
+    meta.appendChild(el('p', '⚠️ 本页为只读应急档案，不可编辑。不是医疗/法律建议；语音仅信息记录。'));
   }
 
-  document.getElementById('ro-large').addEventListener('click', () => {
-    document.documentElement.dataset.large = document.documentElement.dataset.large === 'true' ? 'false' : 'true';
+  document.getElementById('ro-senior').addEventListener('click', () => {
+    document.documentElement.dataset.senior = document.documentElement.dataset.senior === 'true' ? 'false' : 'true';
   });
   document.getElementById('ro-hc').addEventListener('click', () => {
     document.documentElement.dataset.hc = document.documentElement.dataset.hc === 'true' ? 'false' : 'true';
   });
   document.getElementById('ro-print').addEventListener('click', () => window.print());
+
+  window.addEventListener('pagehide', () => {
+    activeAudioUrls.forEach(u => URL.revokeObjectURL(u));
+    activeAudioUrls.length = 0;
+  });
 
   document.getElementById('ro-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -2015,7 +2709,7 @@ ${openScript}
       document.getElementById('ro-print').classList.remove('hidden');
       document.getElementById('ro-pwd').value = '';
     } catch (_) {
-      err.textContent = '口令错误，无法解密。 / Wrong passcode, cannot decrypt.';
+      err.textContent = '口令错误，无法解密文字或语音。 / Wrong passcode, cannot decrypt text or audio.';
       err.classList.remove('hidden');
     }
   });
@@ -2023,9 +2717,13 @@ ${openScript}
 ${closeScript}
 </body>
 </html>`;
-    }
+}
 
     function renderPrintSharePanel(el) {
+      const vCount = voiceCount();
+      const vBytes = totalVoiceSizeBytes();
+      const estBase64Bytes = Math.round(vBytes * 1.38);
+
       el.innerHTML = `
         <div class="card">
           <div class="card-header no-print">
@@ -2033,19 +2731,25 @@ ${closeScript}
             <button type="button" class="btn-primary" id="btn-print-now">🖨️ ${esc(t('printNowBtn'))}</button>
           </div>
           <div class="no-print">
-            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+            <div style="display:flex; flex-wrap:wrap; gap:0.55rem; margin-bottom:0.85rem;">
               <button type="button" class="${state.printMode === 'wallet' ? 'btn-primary' : ''}" data-pmode="wallet">${esc(t('printWallet'))}</button>
               <button type="button" class="${state.printMode === 'fridge' ? 'btn-primary' : ''}" data-pmode="fridge">${esc(t('printFridge'))}</button>
               <button type="button" class="${state.printMode === 'emergency' ? 'btn-primary' : ''}" data-pmode="emergency">${esc(t('printEmergency'))}</button>
             </div>
-            <div class="field">
-              <label for="print-ro-hint">${esc(t('readonlyHintLabel'))}</label>
-              <input id="print-ro-hint" type="text" placeholder="${esc(t('readonlyHintPlaceholder'))}" value="${esc(state.printReadonlyHint)}" />
-            </div>
             <label class="checkbox-row">
-              <input id="print-inc-acc" type="checkbox" ${state.printIncludeAccounts ? 'checked' : ''} />
-              <span>${esc(t('includeAccountsPrint'))}</span>
+              <input id="print-inc-voice-note" type="checkbox" ${state.printIncludeVoiceNotice ? 'checked' : ''} />
+              <span>${esc(t('includeVoiceNoticePrint'))}</span>
             </label>
+            ${!state.seniorMode ? `
+              <div class="field">
+                <label for="print-ro-hint">${esc(t('readonlyHintLabel'))}</label>
+                <input id="print-ro-hint" type="text" placeholder="${esc(t('readonlyHintPlaceholder'))}" value="${esc(state.printReadonlyHint)}" />
+              </div>
+              <label class="checkbox-row">
+                <input id="print-inc-acc" type="checkbox" ${state.printIncludeAccounts ? 'checked' : ''} />
+                <span>${esc(t('includeAccountsPrint'))}</span>
+              </label>
+            ` : ''}
           </div>
           <div class="print-preview-wrap" id="print-sheet-root">
             ${buildPrintCardHTML()}
@@ -2065,30 +2769,51 @@ ${closeScript}
               <input id="ro-expiry" type="date" />
             </div>
           </div>
-          <p style="font-weight:600; margin-bottom:0.35rem;">${esc(t('readonlySections'))}</p>
-          <div class="grid-3">
-            <label class="checkbox-row"><input type="checkbox" id="ro-sec-profile" checked /><span>${esc(t('tabEmergency'))}</span></label>
-            <label class="checkbox-row"><input type="checkbox" id="ro-sec-contacts" checked /><span>${esc(t('tabContacts'))}</span></label>
-            <label class="checkbox-row"><input type="checkbox" id="ro-sec-meds" checked /><span>${esc(t('tabMeds'))}</span></label>
-            <label class="checkbox-row"><input type="checkbox" id="ro-sec-docs" checked /><span>${esc(t('tabDocs'))}</span></label>
-            <label class="checkbox-row"><input type="checkbox" id="ro-sec-care" checked /><span>${esc(t('tabCare'))}</span></label>
-            <label class="checkbox-row"><input type="checkbox" id="ro-sec-letters" checked /><span>${esc(t('tabLetters'))}</span></label>
-            <label class="checkbox-row"><input type="checkbox" id="ro-sec-accounts" /><span>${esc(t('tabAccounts'))}</span></label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="ro-minimal-mode" ${state.roMinimalMode ? 'checked' : ''} />
+            <span><strong>${esc(t('readonlyMinimalMode'))}</strong></span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="ro-include-voice" ${state.roIncludeVoice ? 'checked' : ''} ${vCount === 0 ? 'disabled' : ''} />
+            <span>${esc(t('readonlyIncludeVoice'))} (${vCount} / ${esc(formatBytes(vBytes))})</span>
+          </label>
+
+          <div id="ro-voice-size-warn" class="alert alert-warn ${(state.roIncludeVoice && vCount > 0) ? '' : 'hidden'}">
+            ${esc(t('readonlyVoiceSizeWarn').replace('{size}', formatBytes(estBase64Bytes)))}
           </div>
-          <div style="margin-top:0.85rem;">
+
+          <div id="ro-extra-sections" class="${state.roMinimalMode ? 'hidden' : ''}">
+            <p style="font-weight:700; margin:0.6rem 0 0.35rem;">${esc(t('readonlySections'))}</p>
+            <div class="grid-3">
+              <label class="checkbox-row"><input type="checkbox" id="ro-sec-docs" checked /><span>${esc(t('tabDocs'))}</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="ro-sec-care" checked /><span>${esc(t('tabCare'))}</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="ro-sec-letters" checked /><span>${esc(t('tabLetters'))}</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="ro-sec-accounts" /><span>${esc(t('tabAccounts'))}</span></label>
+            </div>
+          </div>
+
+          <div style="margin-top:0.9rem;">
             <button type="button" class="btn-accent" id="btn-export-readonly">📦 ${esc(t('exportReadonlyBtn'))}</button>
           </div>
         </div>
 
-        <div class="card no-print">
-          <h2>${esc(t('exportBackupTitle'))}</h2>
-          <p class="muted">${esc(t('exportBackupDesc'))}</p>
-          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
-            <button type="button" class="btn-primary" id="btn-export-backup">💾 ${esc(t('exportBackupBtn'))}</button>
-            <button type="button" id="btn-import-backup-dash">📂 ${esc(t('importBackupDashBtn'))}</button>
-            <input type="file" id="dash-import-file" accept=".json" class="hidden" />
+        ${!state.seniorMode ? `
+          <div class="card no-print">
+            <h2>${esc(t('exportBackupTitle'))}</h2>
+            <p class="muted">${esc(t('exportBackupDesc'))}</p>
+            <label class="checkbox-row">
+              <input type="checkbox" id="backup-include-voice" ${vCount > 0 ? 'checked' : ''} ${vCount === 0 ? 'disabled' : ''} />
+              <span>${esc(t('backupIncludeVoice'))} (${vCount} / ${esc(formatBytes(vBytes))})</span>
+            </label>
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:0.5rem;">
+              <button type="button" class="btn-primary" id="btn-export-backup">💾 ${esc(t('exportBackupBtn'))}</button>
+              <button type="button" id="btn-import-backup-dash">📂 ${esc(t('importBackupDashBtn'))}</button>
+              <input type="file" id="dash-import-file" accept=".json" class="hidden" />
+            </div>
           </div>
-        </div>
+        ` : ''}
       `;
 
       el.querySelectorAll('[data-pmode]').forEach(btn => {
@@ -2098,29 +2823,59 @@ ${closeScript}
         });
       });
 
-      document.getElementById('print-ro-hint').addEventListener('input', (e) => {
-        state.printReadonlyHint = e.target.value;
+      document.getElementById('print-inc-voice-note').addEventListener('change', (e) => {
+        state.printIncludeVoiceNotice = e.target.checked;
         document.getElementById('print-sheet-root').innerHTML = buildPrintCardHTML();
       });
 
-      document.getElementById('print-inc-acc').addEventListener('change', (e) => {
-        state.printIncludeAccounts = e.target.checked;
-        document.getElementById('print-sheet-root').innerHTML = buildPrintCardHTML();
-      });
+      const hintEl = document.getElementById('print-ro-hint');
+      if (hintEl) {
+        hintEl.addEventListener('input', (e) => {
+          state.printReadonlyHint = e.target.value;
+          document.getElementById('print-sheet-root').innerHTML = buildPrintCardHTML();
+        });
+      }
+
+      const incAccEl = document.getElementById('print-inc-acc');
+      if (incAccEl) {
+        incAccEl.addEventListener('change', (e) => {
+          state.printIncludeAccounts = e.target.checked;
+          document.getElementById('print-sheet-root').innerHTML = buildPrintCardHTML();
+        });
+      }
 
       document.getElementById('btn-print-now').addEventListener('click', () => window.print());
 
-      document.getElementById('btn-export-backup').addEventListener('click', async () => {
-        const encrypted = await encryptPayload(state.data, state.cryptoKey, state.saltBytes, state.iterations);
-        const stamp = new Date().toISOString().slice(0, 10);
-        downloadTextFile(`family-care-backup-${stamp}.enc.json`, JSON.stringify(encrypted, null, 2), 'application/json');
-        showToast(t('exportBackupBtn'));
+      document.getElementById('ro-minimal-mode').addEventListener('change', (e) => {
+        state.roMinimalMode = e.target.checked;
+        document.getElementById('ro-extra-sections').classList.toggle('hidden', state.roMinimalMode);
       });
 
-      document.getElementById('btn-import-backup-dash').addEventListener('click', () => {
-        document.getElementById('dash-import-file').click();
+      document.getElementById('ro-include-voice').addEventListener('change', (e) => {
+        state.roIncludeVoice = e.target.checked;
+        document.getElementById('ro-voice-size-warn').classList.toggle('hidden', !(state.roIncludeVoice && vCount > 0));
       });
-      document.getElementById('dash-import-file').addEventListener('change', (e) => handleBackupFileImport(e, true));
+
+      const backupBtn = document.getElementById('btn-export-backup');
+      if (backupBtn) {
+        backupBtn.addEventListener('click', async () => {
+          const incVoice = document.getElementById('backup-include-voice').checked;
+          const backupObj = Object.assign({}, state.data);
+          if (incVoice && vCount > 0) {
+            backupObj.embeddedVoices = await collectDecryptedVoicesForExport();
+          }
+          const encrypted = await encryptPayload(backupObj, state.cryptoKey, state.saltBytes, state.iterations);
+          const stamp = new Date().toISOString().slice(0, 10);
+          downloadTextFile(`openlifebinder-backup-${stamp}.enc.json`, JSON.stringify(encrypted, null, 2), 'application/json');
+          showToast(t('exportBackupBtn'));
+        });
+      }
+
+      const impBtn = document.getElementById('btn-import-backup-dash');
+      if (impBtn) {
+        impBtn.addEventListener('click', () => document.getElementById('dash-import-file').click());
+        document.getElementById('dash-import-file').addEventListener('change', (e) => handleBackupFileImport(e, true));
+      }
 
       document.getElementById('btn-export-readonly').addEventListener('click', async () => {
         const pass = document.getElementById('ro-passphrase').value;
@@ -2130,125 +2885,189 @@ ${closeScript}
         }
         const expiry = document.getElementById('ro-expiry').value;
         const d = state.data;
+        const minimal = document.getElementById('ro-minimal-mode').checked;
+        const includeVoice = document.getElementById('ro-include-voice').checked && vCount > 0;
+
         const payload = {
           version: 1,
           readonly: true,
+          minimalSeniorView: minimal,
           exportedAt: new Date().toISOString(),
-          expiryReminder: expiry || ''
-        };
-        if (document.getElementById('ro-sec-profile').checked) {
-          payload.profile = {
+          expiryReminder: expiry || '',
+          profile: {
             name: d.profile.name,
             birthDate: d.profile.birthDate,
             bloodType: d.profile.bloodType,
             keyReminder: d.profile.keyReminder
-          };
+          },
+          emergencyContacts: sortedContacts(d),
+          allergies: d.profile.allergies,
+          medications: d.profile.medications
+        };
+
+        if (includeVoice) {
+          payload.voiceNotes = await collectDecryptedVoicesForExport();
         }
-        if (document.getElementById('ro-sec-contacts').checked) payload.emergencyContacts = sortedContacts(d);
-        if (document.getElementById('ro-sec-meds').checked) {
-          payload.allergies = d.profile.allergies;
-          payload.medications = d.profile.medications;
-        }
-        if (document.getElementById('ro-sec-docs').checked) {
-          payload.ids = d.ids;
-          payload.insurance = d.insurance;
-        }
-        if (document.getElementById('ro-sec-care').checked) payload.care = d.care;
-        if (document.getElementById('ro-sec-accounts').checked) payload.accounts = d.accounts;
-        if (document.getElementById('ro-sec-letters').checked) {
-          payload.letters = d.letters.filter(l => l.showInReadonly !== false);
+
+        if (!minimal) {
+          if (document.getElementById('ro-sec-docs').checked) {
+            payload.ids = d.ids;
+            payload.insurance = d.insurance;
+          }
+          if (document.getElementById('ro-sec-care').checked) payload.care = d.care;
+          if (document.getElementById('ro-sec-accounts').checked) payload.accounts = d.accounts;
+          if (document.getElementById('ro-sec-letters').checked) {
+            payload.letters = d.letters.filter(l => l.showInReadonly !== false);
+          }
         }
 
         const roSalt = crypto.getRandomValues(new Uint8Array(16));
         const roKey = await deriveAesKey(pass, roSalt, PBKDF2_ITERATIONS);
         const encBundle = await encryptPayload(payload, roKey, roSalt, PBKDF2_ITERATIONS);
-        const html = buildReadOnlyStandaloneHtml(encBundle, expiry);
+        const html = buildReadOnlyStandaloneHtml(encBundle, expiry, minimal);
         const stamp = new Date().toISOString().slice(0, 10);
-        downloadTextFile(`family-emergency-readonly-${stamp}.html`, html, 'text/html;charset=utf-8');
+        downloadTextFile(`openlifebinder-readonly-${stamp}.html`, html, 'text/html;charset=utf-8');
         document.getElementById('ro-passphrase').value = '';
         showToast(t('exportReadonlyBtn'));
       });
     }
 
     /* ============================================================
-     * 10. 设置与安全面板（修改主密码、无障碍、威胁模型、彻底删除）
+     * 12. 设置与安全面板（老人模式自动隐藏复杂管理项）
      * ============================================================ */
     function renderSettingsPanel(el) {
       el.innerHTML = `
         <div class="card">
           <h2>${esc(t('a11yTitle'))}</h2>
-          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-            <label class="checkbox-row"><input id="set-large" type="checkbox" ${state.largeText ? 'checked' : ''} /><span>${esc(t('largeTextBtn'))}</span></label>
-            <label class="checkbox-row"><input id="set-hc" type="checkbox" ${state.highContrast ? 'checked' : ''} /><span>${esc(t('highContrastBtn'))}</span></label>
-            <label class="checkbox-row"><input id="set-rm" type="checkbox" ${state.reducedMotion ? 'checked' : ''} /><span>${esc(t('reducedMotionBtn'))}</span></label>
+          <div class="alert alert-ok">${esc(t('caregiverNotice'))}</div>
+          <label class="checkbox-row">
+            <input id="set-senior" type="checkbox" ${state.seniorMode ? 'checked' : ''} />
+            <span><strong>${esc(t('seniorModeToggleLabel'))}</strong></span>
+          </label>
+          ${!state.seniorMode ? `
+            <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:0.5rem;">
+              <label class="checkbox-row"><input id="set-large" type="checkbox" ${state.largeText ? 'checked' : ''} /><span>${esc(t('largeTextBtn'))}</span></label>
+              <label class="checkbox-row"><input id="set-hc" type="checkbox" ${state.highContrast ? 'checked' : ''} /><span>${esc(t('highContrastBtn'))}</span></label>
+              <label class="checkbox-row"><input id="set-rm" type="checkbox" ${state.reducedMotion ? 'checked' : ''} /><span>${esc(t('reducedMotionBtn'))}</span></label>
+            </div>
+          ` : ''}
+        </div>
+
+        ${!state.seniorMode ? `
+          <div class="card">
+            <h2>${esc(t('changePwdTitle'))}</h2>
+            <form id="change-pwd-form" style="max-width:520px;">
+              <div class="field"><label for="cp-old">${esc(t('oldPwd'))}</label><input id="cp-old" type="password" required /></div>
+              <div class="field"><label for="cp-new">${esc(t('newPwd'))}</label><input id="cp-new" type="password" required minlength="6" /></div>
+              <div class="field"><label for="cp-new2">${esc(t('confirmNewPwd'))}</label><input id="cp-new2" type="password" required minlength="6" /></div>
+              <button type="submit" class="btn-primary">${esc(t('changePwdBtn'))}</button>
+            </form>
           </div>
-        </div>
 
-        <div class="card">
-          <h2>${esc(t('changePwdTitle'))}</h2>
-          <form id="change-pwd-form" style="max-width:500px;">
-            <div class="field"><label for="cp-old">${esc(t('oldPwd'))}</label><input id="cp-old" type="password" required /></div>
-            <div class="field"><label for="cp-new">${esc(t('newPwd'))}</label><input id="cp-new" type="password" required minlength="6" /></div>
-            <div class="field"><label for="cp-new2">${esc(t('confirmNewPwd'))}</label><input id="cp-new2" type="password" required minlength="6" /></div>
-            <button type="submit" class="btn-primary">${esc(t('changePwdBtn'))}</button>
-          </form>
-        </div>
+          <div class="card">
+            <h2>${esc(t('threatTitle'))}</h2>
+            <p style="white-space:pre-line;">${esc(t('threatBody'))}</p>
+          </div>
 
-        <div class="card">
-          <h2>${esc(t('threatTitle'))}</h2>
-          <p style="white-space:pre-line;">${esc(t('threatBody'))}</p>
-        </div>
-
-        <div class="card" style="border-color: var(--danger);">
-          <h2 style="color: var(--danger);">${esc(t('dangerZoneTitle'))}</h2>
-          <p class="muted">${esc(t('dangerZoneDesc'))}</p>
-          <button type="button" class="btn-danger" id="btn-wipe-all">${esc(t('dangerZoneTitle'))}</button>
-        </div>
+          <div class="card" style="border-color: var(--danger);">
+            <h2 style="color: var(--danger);">${esc(t('dangerZoneTitle'))}</h2>
+            <p class="muted">${esc(t('dangerZoneDesc'))}</p>
+            <button type="button" class="btn-danger" id="btn-wipe-all">${esc(t('dangerZoneTitle'))}</button>
+          </div>
+        ` : ''}
       `;
 
-      document.getElementById('set-large').addEventListener('change', (e) => {
-        state.largeText = e.target.checked; savePrefs(); applyA11y();
-      });
-      document.getElementById('set-hc').addEventListener('change', (e) => {
-        state.highContrast = e.target.checked; savePrefs(); applyA11y();
-      });
-      document.getElementById('set-rm').addEventListener('change', (e) => {
-        state.reducedMotion = e.target.checked; savePrefs(); applyA11y();
+      document.getElementById('set-senior').addEventListener('change', (e) => {
+        state.seniorMode = e.target.checked;
+        savePrefs();
+        applyA11y();
+        renderAppView();
       });
 
-      document.getElementById('change-pwd-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const oldP = document.getElementById('cp-old').value;
-        const newP = document.getElementById('cp-new').value;
-        const newP2 = document.getElementById('cp-new2').value;
-        if (newP.length < 6) { showToast(t('pwdTooShort')); return; }
-        if (newP !== newP2) { showToast(t('pwdMismatch')); return; }
-        try {
-          const curRecord = await idbGetVault();
-          await decryptPayloadWithPassword(curRecord, oldP);
-          const newSalt = crypto.getRandomValues(new Uint8Array(16));
-          const newKey = await deriveAesKey(newP, newSalt, PBKDF2_ITERATIONS);
-          state.cryptoKey = newKey;
-          state.saltBytes = newSalt;
-          state.iterations = PBKDF2_ITERATIONS;
-          await persistCurrentData();
-          e.target.reset();
-        } catch (_) {
-          showToast(t('wrongPassword'));
-        }
-      });
+      if (!state.seniorMode) {
+        document.getElementById('set-large').addEventListener('change', (e) => {
+          state.largeText = e.target.checked; savePrefs(); applyA11y();
+        });
+        document.getElementById('set-hc').addEventListener('change', (e) => {
+          state.highContrast = e.target.checked; savePrefs(); applyA11y();
+        });
+        document.getElementById('set-rm').addEventListener('change', (e) => {
+          state.reducedMotion = e.target.checked; savePrefs(); applyA11y();
+        });
 
-      document.getElementById('btn-wipe-all').addEventListener('click', async () => {
-        if (!confirm(t('wipeConfirmText'))) return;
-        await wipeAllLocalData();
-        renderAuthView();
-        showToast(t('wipedDone'));
-      });
+        document.getElementById('change-pwd-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const oldP = document.getElementById('cp-old').value;
+          const newP = document.getElementById('cp-new').value;
+          const newP2 = document.getElementById('cp-new2').value;
+          if (newP.length < 6) { showToast(t('pwdTooShort')); return; }
+          if (newP !== newP2) { showToast(t('pwdMismatch')); return; }
+          try {
+            const curRecord = await idbGetVault();
+            const verified = await decryptPayloadWithPassword(curRecord, oldP);
+            const allVoices = await idbGetAllVoices();
+            const decryptedVoices = [];
+            for (const vr of allVoices) {
+              const plainBuf = await decryptBinaryWithKey(vr, verified.key);
+              decryptedVoices.push({ meta: vr, plainBuf });
+            }
+
+            const newSalt = crypto.getRandomValues(new Uint8Array(16));
+            const newKey = await deriveAesKey(newP, newSalt, PBKDF2_ITERATIONS);
+
+            for (const item of decryptedVoices) {
+              const reEnc = await encryptBinaryWithKey(item.plainBuf, newKey);
+              await idbPutVoice({
+                slot: item.meta.slot,
+                mimeType: item.meta.mimeType,
+                durationSec: item.meta.durationSec,
+                sizeBytes: item.meta.sizeBytes,
+                recordedAt: item.meta.recordedAt,
+                iv: reEnc.iv,
+                ciphertext: reEnc.ciphertext
+              });
+            }
+
+            state.cryptoKey = newKey;
+            state.saltBytes = newSalt;
+            state.iterations = PBKDF2_ITERATIONS;
+            await persistCurrentData();
+            e.target.reset();
+          } catch (_) {
+            showToast(t('wrongPassword'));
+          }
+        });
+
+        document.getElementById('btn-wipe-all').addEventListener('click', async () => {
+          if (!confirm(t('wipeConfirmText'))) return;
+          await wipeAllLocalData();
+          renderAuthView();
+          showToast(t('wipedDone'));
+        });
+      }
     }
 
     /* ============================================================
-     * 11. 加密备份导入（支持未解锁页恢复 & 已解锁页覆盖导入）
+     * 13. 加密备份导入（支持同时恢复加密语音）
      * ============================================================ */
+    async function restoreEmbeddedVoices(embeddedVoices, targetKey) {
+      if (!Array.isArray(embeddedVoices) || !embeddedVoices.length) return;
+      for (const v of embeddedVoices) {
+        if (!v || !VOICE_SLOTS.includes(v.slot) || !v.audioBase64) continue;
+        const rawBytes = base64ToBytes(v.audioBase64);
+        const enc = await encryptBinaryWithKey(rawBytes.buffer, targetKey);
+        await idbPutVoice({
+          slot: v.slot,
+          mimeType: v.mimeType || 'audio/webm',
+          durationSec: Number(v.durationSec) || 1,
+          sizeBytes: rawBytes.byteLength,
+          recordedAt: v.recordedAt || new Date().toISOString(),
+          iv: enc.iv,
+          ciphertext: enc.ciphertext
+        });
+      }
+    }
+
     async function handleBackupFileImport(event, isUnlockedImport) {
       const file = event.target.files && event.target.files[0];
       event.target.value = '';
@@ -2262,14 +3081,19 @@ ${closeScript}
         const pwd = prompt(promptMsg);
         if (!pwd) return;
         const res = await decryptPayloadWithPassword(parsed, pwd);
+        const embeddedVoices = res.data && res.data.embeddedVoices ? res.data.embeddedVoices : [];
+        if (res.data && 'embeddedVoices' in res.data) delete res.data.embeddedVoices;
         const normalized = normalizeData(res.data);
 
         if (isUnlockedImport && state.unlocked && state.cryptoKey) {
+          await restoreEmbeddedVoices(embeddedVoices, state.cryptoKey);
           state.data = normalized;
+          await refreshVoiceIndex();
           await persistCurrentData();
           state.activeTab = 'dashboard';
           renderAppView();
         } else {
+          await restoreEmbeddedVoices(embeddedVoices, res.key);
           const enc = await encryptPayload(normalized, res.key, res.saltBytes, res.iterations);
           await idbPutVault(enc);
           state.hasVault = true;
@@ -2278,6 +3102,7 @@ ${closeScript}
           state.saltBytes = res.saltBytes;
           state.iterations = res.iterations;
           state.data = normalized;
+          await refreshVoiceIndex();
           state.activeTab = 'dashboard';
           renderAppView();
           showToast(t('savedOk'));
@@ -2288,7 +3113,7 @@ ${closeScript}
     }
 
     /* ============================================================
-     * 12. 应用启动初始化
+     * 14. 启动初始化
      * ============================================================ */
     async function init() {
       loadPrefs();
@@ -2298,6 +3123,20 @@ ${closeScript}
         w.textContent = t('cryptoUnavailable');
         w.classList.remove('hidden');
       }
+
+      document.getElementById('btn-senior-mode').addEventListener('click', () => {
+        state.seniorMode = !state.seniorMode;
+        savePrefs();
+        applyA11y();
+        if (state.unlocked) renderAppView();
+      });
+
+      document.getElementById('btn-exit-senior').addEventListener('click', () => {
+        state.seniorMode = false;
+        savePrefs();
+        applyA11y();
+        if (state.unlocked) renderAppView();
+      });
 
       document.getElementById('btn-lang').addEventListener('click', () => {
         state.lang = state.lang === 'zh-CN' ? 'en' : 'zh-CN';
@@ -2319,10 +3158,18 @@ ${closeScript}
       });
 
       document.getElementById('btn-lock').addEventListener('click', () => {
+        stopActiveRecording(true);
+        revokeAllVoiceUrls();
         state.unlocked = false;
         state.cryptoKey = null;
         state.data = null;
+        state.voiceIndex = {};
         renderAuthView();
+      });
+
+      window.addEventListener('pagehide', () => {
+        stopActiveRecording(true);
+        revokeAllVoiceUrls();
       });
 
       document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
