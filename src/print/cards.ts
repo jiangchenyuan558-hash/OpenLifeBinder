@@ -5,6 +5,7 @@ export interface PrintCardOptions {
   mode: PrintMode;
   lang: SupportedLang;
   includeAccounts: boolean;
+  includeVoiceNotice: boolean;
   readonlyHint: string;
 }
 
@@ -14,8 +15,11 @@ export function buildPrintCardHTML(d: HandbookData, opts: PrintCardOptions): str
   const isZh = opts.lang === 'zh-CN';
   const dateStr = new Date().toLocaleDateString();
   const disclaimer = isZh
-    ? '仅作紧急信息参考，非医疗/法律建议；不含明文密码'
-    : 'Informational only — NOT medical/legal advice; no plaintext passwords';
+    ? '仅作紧急信息参考，不是医疗/法律建议；语音仅信息记录；不含明文密码'
+    : 'Informational only — NOT medical/legal advice; voice is informational only; no passwords';
+  const voiceLine = isZh
+    ? '🔊 语音说明由家人打开加密只读包播放（纸卡不印声音，无在线二维码）'
+    : '🔊 Voice notes: family opens the encrypted read-only package to play (no online QR service)';
 
   const allergyText = p.allergies.length
     ? p.allergies.map((a) => `${a.name}${a.reaction ? `(${a.reaction})` : ''}`).join('；')
@@ -39,7 +43,7 @@ export function buildPrintCardHTML(d: HandbookData, opts: PrintCardOptions): str
               ${contacts.slice(0, 3).map((c) => `<li>• ${esc(c.name)} (${esc(c.relation)}): <strong>${esc(c.phone)}</strong></li>`).join('') || '<li>—</li>'}
             </ul>
           </div>
-          <p style="font-size:7pt; border-top:0.5pt solid #000; padding-top:1mm;">${esc(disclaimer)}</p>
+          <p style="font-size:6.8pt; border-top:0.5pt solid #000; padding-top:1mm;">${esc(disclaimer)}</p>
         </div>
         <div class="wallet-card">
           <div>
@@ -47,8 +51,9 @@ export function buildPrintCardHTML(d: HandbookData, opts: PrintCardOptions): str
             <p><strong>${isZh ? '过敏' : 'Allergies'}:</strong> ${esc(allergyText)}</p>
             <p><strong>${isZh ? '常用药' : 'Meds'}:</strong> ${esc(medText)}</p>
             <p><strong>${isZh ? '关键提醒' : 'Key Note'}:</strong> ${esc(p.keyReminder || '—')}</p>
+            ${opts.includeVoiceNotice ? `<p style="font-size:7pt;"><strong>${esc(voiceLine)}</strong></p>` : ''}
           </div>
-          <p style="font-size:7pt; border-top:0.5pt solid #000; padding-top:1mm;">${esc(opts.readonlyHint || disclaimer)}</p>
+          <p style="font-size:6.8pt; border-top:0.5pt solid #000; padding-top:1mm;">${esc(opts.readonlyHint || disclaimer)}</p>
         </div>
       </div>
     `;
@@ -77,6 +82,7 @@ export function buildPrintCardHTML(d: HandbookData, opts: PrintCardOptions): str
         <div class="fridge-box">
           <strong>${isZh ? '📌 关键提醒' : '📌 KEY REMINDER'}:</strong> ${esc(p.keyReminder || '—')}
         </div>
+        ${opts.includeVoiceNotice ? `<div class="fridge-box"><strong>${esc(voiceLine)}</strong></div>` : ''}
         ${opts.readonlyHint ? `<div class="fridge-box"><strong>${isZh ? '🔒 只读电子档案提示' : '🔒 READ-ONLY ARCHIVE HINT'}:</strong> ${esc(opts.readonlyHint)}</div>` : ''}
         <div class="print-footer">
           <span>${esc(disclaimer)}</span>
@@ -88,11 +94,12 @@ export function buildPrintCardHTML(d: HandbookData, opts: PrintCardOptions): str
 
   return `
     <div class="print-sheet emergency-sheet">
-      <h2>${isZh ? '家庭应急与照护说明书（A4 急救完整版）' : 'Family Emergency & Care Sheet (A4)'}</h2>
+      <h2>${isZh ? 'OpenLifeBinder 家庭应急与照护说明书（A4 急救完整版）' : 'OpenLifeBinder Family Emergency & Care Sheet (A4)'}</h2>
       <div class="emergency-section">
         <h3>1. ${isZh ? '基础信息与关键提醒' : 'Core Profile & Key Reminder'}</h3>
         <p><strong>${isZh ? '姓名' : 'Name'}:</strong> ${esc(p.name || '—')} | <strong>${isZh ? '出生日期' : 'DOB'}:</strong> ${esc(p.birthDate || '—')} | <strong>${isZh ? '血型' : 'Blood'}:</strong> ${esc(p.bloodType || '—')}</p>
         <p><strong>${isZh ? '关键提醒' : 'Key Reminder'}:</strong> ${esc(p.keyReminder || '—')}</p>
+        ${opts.includeVoiceNotice ? `<p><strong>${esc(voiceLine)}</strong></p>` : ''}
       </div>
 
       <div class="emergency-section">
@@ -106,7 +113,7 @@ export function buildPrintCardHTML(d: HandbookData, opts: PrintCardOptions): str
       </div>
 
       <div class="emergency-section">
-        <h3>3. ${isZh ? '过敏与常用药（仅个人记录，非医疗建议）' : 'Allergies & Medications (Not Medical Advice)'}</h3>
+        <h3>3. ${isZh ? '过敏与常用药（仅信息记录，不是医疗建议）' : 'Allergies & Medications (Not Medical Advice)'}</h3>
         <p><strong>${isZh ? '过敏' : 'Allergies'}:</strong> ${esc(allergyText)}</p>
         <p><strong>${isZh ? '常用药' : 'Medications'}:</strong> ${esc(medText)}</p>
       </div>
